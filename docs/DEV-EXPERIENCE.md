@@ -1,0 +1,44 @@
+# What it was like to build on this stack
+
+Notes for the NoirWallet, NEAR Intents and BNB Chain teams, from building Enough of Us in December 2026. We haven't yet sent a mainnet payment, so this covers integration, not live use.
+
+## NoirWallet's Zcash Wallet Adapter (`@rhea-finance/zcash-wallet-adapter` 0.2.13)
+
+**What worked**
+
+- Paying from the shielded pool takes one call and one option, and shielded is the default. Privacy is the easy path.
+- The types are complete. We built and tested our whole wrapper without installing the extension, by passing the adapter a fake provider.
+
+**What would have helped**
+
+1. **A way to ask for a fresh address.** This is our biggest request. Swap services publish the address they return ZEC to, so any app that pays through a swap needs a new shielded address each time. The adapter only lists existing accounts, so our users must make an address by hand and paste it.
+2. **A documented unit for `timestamp` in the transaction history.** The type is `number`. We accept both seconds and milliseconds and tell them apart by size: [`export function toSeconds`](../app/src/lib/zcashWallet.ts#L47).
+3. **Documented values for `type` in the history.** It's a plain `string`, so our check for incoming payments matches several likely spellings: [`const INCOMING`](../app/src/lib/zcashWallet.ts#L44). A fixed list would make that safe.
+
+## NEAR Intents 1Click
+
+**What worked**
+
+- Quotes need no key, and any website may call the service. That let us keep our own server out of the path of every Zcash address.
+- `EXACT_OUTPUT` made round contributions possible: exactly $5 arrives, and the swap cost sits on the payer's side.
+- Dry quotes made it easy to measure real costs before spending anything.
+
+**What would have helped**
+
+1. **A clear statement on shielded recipients.** Quotes accept `u1` addresses for ZEC, but we couldn't find a page that says which part of a unified address gets paid. For a privacy app that's the central question.
+2. **Return addresses hidden from the public explorer.** It shows each swap's refund address with no login. We warn people and insist on fresh addresses, but most won't expect it.
+3. **Published minimums.** We found them by trying: about $0.82 of USDT and 0.0013 ZEC on 22 Dec 2026.
+4. **A clearer rejection for scripts.** Some default HTTP clients get Cloudflare error 1010. Sending our own user agent fixed it: [`headers['user-agent']`](../app/src/lib/oneclick.ts#L135).
+
+## BNB Chain
+
+**What worked**
+
+- Fees are low enough to give away. At 0.05 gwei, a refund costs well under a cent, so one small wallet can pay everyone's gas.
+- Testing against a copy of mainnet was quick, and it found a bug that ordinary tests couldn't.
+
+**What to watch for**
+
+1. **Ordinary accounts may have code.** Wallets can now attach code to normal accounts (EIP-7702). OpenZeppelin's `SignatureChecker` treats those as contract wallets and rejects their owners' genuine signatures. Check the plain signature first: [`function _isPayeeSignature`](../contracts/src/PotFactory.sol#L146).
+2. **USDT has 18 decimals here**, not the 6 it has on Ethereum. Our deploy script refuses anything else.
+3. **Public RPCs limit log queries.** We keep the fund's history in contract storage instead, so it loads from any provider.
