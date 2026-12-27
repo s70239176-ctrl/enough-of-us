@@ -1,0 +1,27 @@
+[profile.default]
+src = "contracts/src"
+test = "contracts/test"
+script = "contracts/script"
+out = "contracts/out"
+cache_path = "contracts/cache"
+libs = ["lib"]
+solc = "0.8.28"
+# BNB Chain supports Cancun opcodes since the Haber hard fork (2024).
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 10_000
+bytecode_hash = "none"
+
+[fuzz]
+runs = 2_000
+
+[invariant]
+runs = 256
+depth = 80
+fail_on_revert = true
+
+[rpc_endpoints]
+bsc = "${BSC_RPC_URL}"
+
+[fmt]
+line_length = 110

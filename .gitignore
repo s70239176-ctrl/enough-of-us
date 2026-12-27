@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+app/dist/
+*.tsbuildinfo
+
+# Foundry
+contracts/out/
+contracts/cache/
+broadcast/
+lcov.info
+coverage/
+
+# Secrets never live in the repo
+.env
+.env.*
+!.env.example
+
+# Local tooling
+.claude/
+.vercel/
+.DS_Store
+Thumbs.db
+*.log
