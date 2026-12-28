@@ -1,8 +1,14 @@
 # Deployments
 
-**BNB Chain mainnet:** not deployed yet.
+**BNB Chain mainnet:** live since 28 Dec 2026, in [one transaction](https://bscscan.com/tx/0xf3538d1920885f24782a6707beae184164126d47032d978bd9c0a58a483f723c) that cost 0.0002 BNB.
 
-Once it is, `app/src/deployments/56.json` is the only record of what's live. The website, the relayer and the proof page all read that file, and a script fills it in from the chain itself, so an address can't be mistyped.
+| Contract | Address | Source |
+|---|---|---|
+| Fund factory | [`0x19df62F76038472cf186BC83a9D945f8c267225d`](https://bscscan.com/address/0x19df62F76038472cf186BC83a9D945f8c267225d) | [Sourcify](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d) |
+| Fund | [`0x832D6A148a1020829600aBACC1192C8AB297236B`](https://bscscan.com/address/0x832D6A148a1020829600aBACC1192C8AB297236B) | [Sourcify](https://repo.sourcify.dev/56/0x832D6A148a1020829600aBACC1192C8AB297236B) |
+| One-time address | [`0xb47321Cc2C7D4872E99d087310336cdDEf4Dcb88`](https://bscscan.com/address/0xb47321Cc2C7D4872E99d087310336cdDEf4Dcb88) | [Sourcify](https://repo.sourcify.dev/56/0xb47321Cc2C7D4872E99d087310336cdDEf4Dcb88) |
+
+The rest of this page is how to do it again. `app/src/deployments/56.json` is the only record of what's live. The website, the relayer and the proof page all read that file, and a script fills it in from the chain itself, so an address can't be mistyped.
 
 ## Deploy the contracts
 

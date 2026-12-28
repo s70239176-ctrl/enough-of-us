@@ -2,7 +2,7 @@
 
 Each row links the line of code that makes the claim true and the test or check behind it. `npm run check:docs` (in `app/`) fails if a linked line moves or a named test disappears.
 
-"Mainnet" says whether the claim has been shown with a real transaction on BNB Chain. On 28 Dec 2026, nothing has yet.
+"Mainnet" says whether the claim has been shown with a real transaction on BNB Chain. The contracts went live on 28 Dec 2026 ([transaction](https://bscscan.com/tx/0xf3538d1920885f24782a6707beae184164126d47032d978bd9c0a58a483f723c)). No fund has opened there yet, so claims about money still say "Not yet".
 
 | # | Claim | Code | Proof | Mainnet |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Each row links the line of code that makes the claim true and the test or check 
 | 5 | You're warned if your ZEC arrived in the last 24 hours (NoirWallet only) | [`export function latestRecentArrival`](../app/src/lib/zcashWallet.ts#L52) | [`finds the latest incoming payment within 24 hours`](../app/src/lib/zcashWallet.test.ts#L53) | Not needed |
 | 6 | Exactly $5, $10 or $25 arrives, whatever the swap costs | [`swapType: 'EXACT_OUTPUT'`](../app/src/lib/oneclick.ts#L181) | [`quotes a $5 contribution`](../app/src/lib/oneclick.live.test.ts#L25), against the live service | Not yet |
 | 7 | A refund goes back to ZEC at a shielded address | [`swapType: 'EXACT_INPUT'`](../app/src/lib/oneclick.ts#L209) | [`quotes a $5 refund`](../app/src/lib/oneclick.live.test.ts#L41), against the live service | Not yet |
-| 8 | No server of ours is sent a Zcash address | [`fetchImpl(`](../app/src/lib/oneclick.ts#L139) runs in the browser | The relayer accepts only [`type RelayRequest =`](../app/src/lib/relay.ts#L10), which has no Zcash field. (A refund's address is still public in the swap explorer) | Not needed |
+| 8 | No server of ours is sent a Zcash address | [`fetchImpl(`](../app/src/lib/oneclick.ts#L139) runs in the browser | The relayer accepts only [`type RelayRequest =`](../app/src/lib/relay.ts#L11), which has no Zcash field. (A refund's address is still public in the swap explorer) | Not needed |
 | 9 | A fund can't exist unless its payee signed its exact terms | [`function _isPayeeSignature`](../contracts/src/PotFactory.sol#L146) | `test_createPot_rejectsSignatureFromSomeoneElse`, `test_createPot_rejectsAnyChangedTerm` | Not yet |
 | 10 | Only the signed payee can be paid, and only once the goal is met | [`token.safeTransfer(payee, amount)`](../contracts/src/Pot.sol#L220) | `test_release_paysThePayeeOnly_andAnyoneCanTriggerIt`, `invariant_payeeGetsAllOrNothing` | Not yet |
 | 11 | If the goal is missed, everyone can take their money back | [`status() == Status.Failed`](../contracts/src/Pot.sol#L281) | `test_refund_everyoneGetsTheirMoneyBackWhenTheGoalIsMissed` | Not yet |
@@ -21,15 +21,17 @@ Each row links the line of code that makes the claim true and the test or check 
 | 13 | Nobody can block a refund by sending dust | [`if (amount > owed)`](../contracts/src/Pot.sol#L246) | `test_refund_dustCannotBlockASignedRefund` | Not yet |
 | 14 | The fund stores no names and no payers' addresses, only one-time keys | [`struct LedgerEntry`](../contracts/src/Pot.sol#L55) | `test_ledger_recordsEveryMovementWithoutNames` | Not yet |
 | 15 | Contributors never need BNB | [`async function relay(`](../app/server/relay.ts#L54) | `npm run e2e`: "the contributor's key never held BNB or sent a transaction" | Not yet |
-| 16 | The contracts have no owner and can't be upgraded | [`constructor(IERC20 token`](../contracts/src/PotFactory.sol#L71) sets every value once | No function in `contracts/src` checks for an owner or changes the terms | Not yet |
-| 17 | Funds are capped at $100 | [`100e18`](../contracts/script/Deploy.s.sol#L35) | `test_deploy_setsTheTokenAndTheSmallGoalLimits`, `test_createPot_goalBounds` | Not yet |
+| 16 | The contracts have no owner and can't be upgraded | [`constructor(IERC20 token`](../contracts/src/PotFactory.sol#L71) sets every value once | No function in `contracts/src` checks for an owner or changes the terms | [Verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d) |
+| 17 | Funds are capped at $100 | [`100e18`](../contracts/script/Deploy.s.sol#L35) | `test_deploy_setsTheTokenAndTheSmallGoalLimits`, `test_createPot_goalBounds` | Read from the live factory on 28 Dec 2026: `MAX_GOAL` is 100 USDT |
 | 18 | It works with the real USDT contract | [`BSC_USDT =`](../contracts/script/Deploy.s.sol#L15) | `test_fork_goalMet_payeeIsPaidInRealUsdt` | Not yet |
-| 19 | Anyone can put seven requests to a fund's contract without sending them; it refuses the six that cheat and accepts the honest one | [`async tryCall(call, from)`](../app/src/backend/chain.ts#L198), [`export function attemptsFor`](../app/src/lib/attempts.ts#L110) | `npm run e2e`: "Try to cheat this fund" is refused while a fund is open, after a payout and after a missed goal | Not yet |
-| 20 | A network failure is never shown as a refusal | [`if (name) return { accepted: false`](../app/src/backend/chain.ts#L206) | [`instead of calling it a refusal`](../app/src/backend/chain.test.ts#L49) | Not needed |
+| 19 | Anyone can put seven requests to a fund's contract without sending them; it refuses the six that cheat and accepts the honest one | [`async tryCall(call, from)`](../app/src/backend/chain.ts#L216), [`export function attemptsFor`](../app/src/lib/attempts.ts#L110) | `npm run e2e`: "Try to cheat this fund" is refused while a fund is open, after a payout and after a missed goal | Not yet |
+| 20 | A network failure is never shown as a refusal | [`if (name) return { accepted: false`](../app/src/backend/chain.ts#L224) | [`instead of calling it a refusal`](../app/src/backend/chain.test.ts#L50) | Not needed |
 | 21 | Anyone can release a fund that met its goal, with no wallet | [`export function useRelease`](../app/src/hooks.ts#L84) | `npm run e2e`: "anyone can release, and only the payee is paid" | Not yet |
 | 22 | The page contacts only our site, 1Click and two BNB Chain RPC providers | [`connect-src`](../app/scripts/build-vercel.ts#L25) | The browser blocks anything else; checked with a request to another host on 22 Dec 2026 | Not needed |
 | 23 | A payment survives the page closing: a reopened page finishes it from what the browser saved | [`startSwap<D`](../app/src/lib/slip.ts#L204) saves it before you pay | [`survives the page closing`](../app/src/backend/practice.test.ts#L140) | Not yet |
 | 24 | If the swap back to ZEC fails, the money returns to the slip and can be refunded again | [`export function slipState`](../app/src/lib/slipState.ts#L31) offers it | `npm run e2e`: "if the swap back fails, the money returns to the slip and can be tried again" | Not yet |
+| 25 | The site refuses a look-alike fund that our factory didn't make | [`if (!ours) throw`](../app/src/backend/chain.ts#L128) | [`never gets a payment address`](../app/src/backend/chain.test.ts#L80) | Not yet |
+| 26 | The site takes no payment that our relayer couldn't move into the fund | [`export async function assertRelayerReady`](../app/src/lib/relay.ts#L115) | [`refuses before anyone pays when the relayer`](../app/src/lib/relay.test.ts#L79) | Not needed |
 
 ## Measured numbers
 

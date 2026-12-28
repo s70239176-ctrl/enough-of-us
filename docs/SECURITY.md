@@ -39,11 +39,13 @@ The invariant run makes 20,480 random calls. The end-to-end run repeats the atta
 
 **Dust could block a refund (fixed).** A refund once had to match the amount owed exactly. Slip addresses are public after their first contribution, so anyone could send a slip a speck of USDT just before its refund landed, change the amount owed and make the refund fail, for less than a cent a time. The contract now pays exactly the signed amount and leaves any dust behind: [`if (amount > owed)`](../contracts/src/Pot.sol#L246), `test_refund_dustCannotBlockASignedRefund`. The page had the same weakness and now ignores amounts under $1: [`export const DUST`](../app/src/lib/constants.ts#L33).
 
+**The site trusted any address in a link (fixed).** Anyone could deploy a contract that answers like one of our funds and share a link to it on our own site. The page would have shown it as real, and the contract's author could have taken whatever was paid. The site now asks our factory before it shows a fund, and again before it gives out a payment address: [`if (!ours) throw`](../app/src/backend/chain.ts#L128). We found this on the day the contracts went live, before any fund had opened.
+
 ## The relayer
 
 It exists so contributors never need BNB. It holds a little BNB for gas and nothing else.
 
-- It serves only funds made by our factory: [`chain.isPot(`](../app/server/relay.ts#L65)
+- It serves only funds made by our factory, and the site shows no others: [`chain.isPot(`](../app/server/relay.ts#L65)
 - It simulates every request first and refuses anything that would fail: [`await chain.simulate(action)`](../app/server/relay.ts#L72)
 - It refuses to spend gas on amounts under $1, and stops if gas prices spike: [`gasPrice > config.maxGasPriceWei`](../app/server/chain.ts#L92)
 - Its log has the action, the outcome and the public transaction hash, and never an error message that might quote a request: [`Only the error's type is logged`](../app/server/relay.ts#L95)

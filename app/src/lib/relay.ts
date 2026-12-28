@@ -6,6 +6,7 @@
  * slip's signature over the exact destination and amount, so the relayer cannot change where money goes.
  */
 import { type Address, type Hex, getAddress, isAddress, isHex } from 'viem';
+import { MIN_RELAYER_BALANCE_WEI } from './constants';
 
 export type RelayRequest =
   | { action: 'sweep'; pot: Address; slip: Address }
@@ -105,4 +106,17 @@ export async function sendRelay(relayerUrl: string, request: RelayRequest, fetch
   }
   if (!result.ok) throw new Error(result.error);
   return result.hash;
+}
+
+/**
+ * Throws unless the relayer can carry a contribution the rest of the way. Asked before anyone pays: a payment it
+ * couldn't move would sit beside the fund instead of in it, and might miss the deadline.
+ */
+export async function assertRelayerReady(baseUrl: string, fetchImpl: typeof fetch = fetch): Promise<void> {
+  const health = await fetchImpl(`${baseUrl.replace(/\/$/, '')}/relay`)
+    .then((response) => response.json() as Promise<{ ok?: boolean; balanceWei?: string }>)
+    .catch(() => null);
+  if (!health?.ok || BigInt(health.balanceWei ?? 0) < MIN_RELAYER_BALANCE_WEI) {
+    throw new Error('We can’t move payments into funds right now, so we’re not taking any. You haven’t been charged. Try again later.');
+  }
 }

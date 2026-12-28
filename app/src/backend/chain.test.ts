@@ -4,6 +4,7 @@ import { potAbi } from '../lib/abi.generated';
 import { bnbChain } from '../lib/chains';
 import { checkReceiveAddress } from '../lib/zcash';
 import { ESTIMATE_FORWARDER, ESTIMATE_ZADDR, createChainBackend } from './chain';
+import { NotOurFundError } from './types';
 
 describe('estimate placeholders', () => {
   it('use a valid shielded-only address, so estimates never need the contributor’s own', () => {
@@ -48,5 +49,38 @@ describe('asking the contract without sending anything', () => {
     ['an address with no contract', { result: '0x' as Hex }],
   ])('throws on %s instead of calling it a refusal', async (_, answer) => {
     await expect(ask(answer)).rejects.toThrow();
+  });
+});
+
+describe('a link to a fund our factory didn’t make', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const LOOKALIKE = '0xeFf456dc27FA93cb0dA7f120482BD42B04f6B77b';
+  const at = (n: string) => `0x${n.repeat(40)}` as const;
+  const deployment = { chainId: 56, factory: at('1'), potImplementation: at('2'), forwarderImplementation: at('3'), token: at('4'), deployBlock: 1, deployTx: `0x${'5'.repeat(64)}` as const, deployedAt: '2026-12-28T00:00:00.000Z', pots: [], evidence: [] };
+
+  /** Every contract call is answered `false`, whatever was asked. The swap service would hand out a payment address. */
+  function visit() {
+    const called: string[] = [];
+    vi.stubGlobal('fetch', async (url: string, init?: { body?: string }) => {
+      const body = init?.body ? (JSON.parse(init.body) as { id: number; params?: [{ to?: string }] }) : { id: 0 };
+      called.push(body.params?.[0]?.to ?? url);
+      if (url === '/api/relay') return Response.json({ ok: true, balanceWei: '1000000000000000000' });
+      return Response.json({ jsonrpc: '2.0', id: body.id, result: encodeAbiParameters([{ type: 'bool' }], [false]) });
+    });
+    return { called, backend: createChainBackend({ mode: 'live', chain: bnbChain, rpcUrls: ['https://rpc.test'], relayerUrl: '/api', deployment }) };
+  }
+
+  it('is refused on the factory’s word, without reading what the look-alike says about itself', async () => {
+    const { called, backend } = visit();
+    await expect(backend.pot(LOOKALIKE)).rejects.toThrow(NotOurFundError);
+    expect(called).toEqual([deployment.factory]);
+  });
+
+  it('never gets a payment address', async () => {
+    const { called, backend } = visit();
+    const quote = backend.quoteContribution({ pot: LOOKALIKE, slip: at('6'), tierUsd: 5, refundTo: ESTIMATE_ZADDR });
+    await expect(quote).rejects.toThrow(NotOurFundError);
+    expect(called.filter((c) => c.includes('chaindefuser'))).toEqual([]);
   });
 });

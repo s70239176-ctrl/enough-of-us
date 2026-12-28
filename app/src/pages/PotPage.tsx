@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Address } from 'viem';
+import { NotOurFundError } from '../backend/types';
 import { CheatCheck } from '../CheatCheck';
 import { ExternalLink, Ledger, Link, Loading, Notice, Spinner, StatusLabel, Tally, TxLink } from '../components';
 import { slipStore } from '../config';
@@ -33,6 +34,7 @@ export function PotPage({ address, cheat = false }: { address: Address; cheat?: 
   }, [cheat, ready]);
 
   if (pot.loading && !pot.data) return <Loading label="Reading the fund…" />;
+  if (pot.error instanceof NotOurFundError) return <Notice tone="error" title="This isn’t one of our funds">{pot.error.message}</Notice>;
   if (pot.error && !pot.data) {
     return (
       <Notice tone="error" title="Couldn’t read this fund">

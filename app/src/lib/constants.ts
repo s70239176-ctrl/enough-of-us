@@ -55,3 +55,6 @@ export const FUND_DURATIONS = [
 ] as const;
 /** ZEC that arrived this recently can be matched to its source by timing, so the app warns. */
 export const RECENT_ARRIVAL_SECONDS = 24 * 60 * 60;
+
+/** 0.0001 BNB. At 0.05 gwei that pays for about eight contributions; below it, the site stops taking new ones. */
+export const MIN_RELAYER_BALANCE_WEI = 10n ** 14n;

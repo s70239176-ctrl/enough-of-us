@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Address, Hex } from 'viem';
-import type { SwapQuote } from '../backend/types';
+import { NotOurFundError, type SwapQuote } from '../backend/types';
 import { BreakIt } from '../BreakIt';
 import { CopyButton, ExternalLink, Ledger, Link, Loading, Notice, QrCode, SlipDocument, SlipSecret, Spinner, StepHead, Tally, Timeline, TxLink, ZcashAddressField } from '../components';
 import { slipStore, storageIsPersistent } from '../config';
@@ -240,6 +240,7 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
   );
 
   if (pot.loading && !pot.data) return <Loading label="Reading the fund…" />;
+  if (pot.error instanceof NotOurFundError) return <Notice tone="error" title="This isn’t one of our funds">{pot.error.message}</Notice>;
   if (pot.error || !pot.data) return <Notice tone="error">Couldn’t read this fund. {pot.error && friendlyError(pot.error)}</Notice>;
   const p = pot.data;
   const window_ = contributionWindow(p, now);

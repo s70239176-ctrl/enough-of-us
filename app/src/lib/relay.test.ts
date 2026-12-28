@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { RelayInputError, encodeRelayRequest, parseRelayRequest, sendRelay, type RelayRequest } from './relay';
+import { MIN_RELAYER_BALANCE_WEI } from './constants';
+import { RelayInputError, assertRelayerReady, encodeRelayRequest, parseRelayRequest, sendRelay, type RelayRequest } from './relay';
 
 const POT = '0xeff456dc27fa93cb0da7f120482bd42b04f6b77b';
 const SLIP = '0x3333333333333333333333333333333333333333';
@@ -58,5 +59,24 @@ describe('sendRelay', () => {
       throw new TypeError('offline');
     });
     await expect(sendRelay('http://relay', { action: 'release', pot: POT }, fetch)).rejects.toThrow(/money is safe/);
+  });
+});
+
+describe('assertRelayerReady', () => {
+  const answering = (body: string) => vi.fn<typeof globalThis.fetch>(async () => new Response(body));
+
+  it('lets a payment start when the relayer has gas', async () => {
+    const fetch = answering(JSON.stringify({ ok: true, balanceWei: MIN_RELAYER_BALANCE_WEI.toString() }));
+    await expect(assertRelayerReady('http://relay/', fetch)).resolves.toBeUndefined();
+    expect(fetch.mock.calls[0]![0]).toBe('http://relay/relay');
+  });
+
+  it.each([
+    ['is short of gas', answering(JSON.stringify({ ok: true, balanceWei: (MIN_RELAYER_BALANCE_WEI - 1n).toString() }))],
+    ['has no key', answering(JSON.stringify({ ok: false, error: 'The relayer is not configured.' }))],
+    ['answers with something else', answering('<html>')],
+    ['can’t be reached', vi.fn<typeof globalThis.fetch>(async () => { throw new TypeError('offline'); })],
+  ])('refuses before anyone pays when the relayer %s', async (_, fetch) => {
+    await expect(assertRelayerReady('http://relay', fetch)).rejects.toThrow(/haven’t been charged/);
   });
 });

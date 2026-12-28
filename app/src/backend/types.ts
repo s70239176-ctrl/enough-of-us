@@ -121,3 +121,11 @@ export interface Backend {
   txUrl(hash: Hex): string | null;
   addressUrl(address: Address): string | null;
 }
+
+/** The address in the link isn't a fund this site's factory made. */
+export class NotOurFundError extends Error {
+  override name = 'NotOurFundError';
+  constructor() {
+    super('This site’s contracts didn’t create a fund at this address. Don’t pay into it. Check the link with whoever sent it.');
+  }
+}

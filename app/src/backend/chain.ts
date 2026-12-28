@@ -18,10 +18,10 @@ import { potAbi, potFactoryAbi } from '../lib/abi.generated';
 import { createPotTypedData, forwarderOf, predictPot, type PotParams } from '../lib/eip712';
 import { OneClickClient, contributionQuoteRequest, refundQuoteRequest, type QuoteResponse } from '../lib/oneclick';
 import { readLedger, readPot, readSlipPosition } from '../lib/pot';
-import { type RelayRequest, sendRelay } from '../lib/relay';
+import { type RelayRequest, assertRelayerReady, sendRelay } from '../lib/relay';
 import { SAMPLE_SHIELDED_ADDRESSES } from '../lib/sampleAddresses';
 import type { Deployment } from '../deployments';
-import type { Backend, Estimate, Mode, SwapQuote, TrialCall } from './types';
+import { type Backend, type Estimate, type Mode, NotOurFundError, type SwapQuote, type TrialCall } from './types';
 
 /** Fixed, valid placeholders for price estimates before the contributor has chosen anything: no user data leaves. */
 export const ESTIMATE_FORWARDER: Address = '0x6A31Cb5CA3e31B5C080E6e0c4efE9Ab134f39917';
@@ -115,6 +115,20 @@ export function createChainBackend(config: ChainBackendConfig): Backend {
     return d;
   };
 
+  /** Funds our factory has confirmed. It never forgets one, so each is asked about once. */
+  const confirmed = new Set<Address>();
+
+  /**
+   * Throws unless our factory made this fund. Anyone can deploy a contract that answers like one of ours, link to it
+   * on this site, and collect what people pay, because a one-time address belongs to whichever contract it was made for.
+   */
+  const assertOurs = async (pot: Address): Promise<void> => {
+    if (confirmed.has(getAddress(pot))) return;
+    const ours = await client.readContract({ address: requireDeployment().factory, abi: potFactoryAbi, functionName: 'isPot', args: [pot] });
+    if (!ours) throw new NotOurFundError();
+    confirmed.add(getAddress(pot));
+  };
+
   return {
     mode: config.mode,
     chainId: config.chain.id,
@@ -127,7 +141,10 @@ export function createChainBackend(config: ChainBackendConfig): Backend {
     async featuredPots() {
       return d?.pots ?? [];
     },
-    pot: (address) => readPot(client, address),
+    async pot(address) {
+      await assertOurs(address);
+      return readPot(client, address);
+    },
     ledger: (address, length) => readLedger(client, address, length),
     position: (pot, slip) => readSlipPosition(client, pot, slip),
     forwarderOf: (pot, slip) => forwarderOf(pot, slip, requireDeployment().forwarderImplementation),
@@ -144,6 +161,7 @@ export function createChainBackend(config: ChainBackendConfig): Backend {
     },
     async quoteContribution({ pot, slip, tierUsd, refundTo }) {
       const forwarder = forwarderOf(pot, slip, requireDeployment().forwarderImplementation);
+      await Promise.all([assertOurs(pot), assertRelayerReady(config.relayerUrl)]);
       return toSwapQuote(await oneClick.quote(contributionQuoteRequest({ tierUsd, forwarder, refundTo, dry: false, now: now() })));
     },
     async swapStatus(depositAddress) {

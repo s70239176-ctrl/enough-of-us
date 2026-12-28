@@ -1,0 +1,15 @@
+{
+  "chainId": 56,
+  "factory": "0x19df62F76038472cf186BC83a9D945f8c267225d",
+  "potImplementation": "0x832D6A148a1020829600aBACC1192C8AB297236B",
+  "forwarderImplementation": "0xb47321Cc2C7D4872E99d087310336cdDEf4Dcb88",
+  "token": "0x55d398326f99059fF775485246999027B3197955",
+  "deployBlock": 142054967,
+  "deployTx": "0xf3538d1920885f24782a6707beae184164126d47032d978bd9c0a58a483f723c",
+  "deployedAt": "2026-12-28T21:21:03.000Z",
+  "pots": [],
+  "evidence": [],
+  "verifiedOn": [
+    "sourcify"
+  ]
+}
