@@ -5,7 +5,8 @@
  *
  * Pure functions over plain data. src/backend/practiceEngine.test.ts runs the contract's own scenarios against it.
  */
-import { type Address, type Hex, getAddress, recoverTypedDataAddress } from 'viem';
+import { type Address, type ContractErrorName, type Hex, getAddress, recoverTypedDataAddress } from 'viem';
+import type { potAbi, potFactoryAbi } from '../lib/abi.generated';
 import { refundTypedData } from '../lib/eip712';
 import type { LedgerLine, PotStatus, PotSummary, SlipPosition } from '../lib/pot';
 
@@ -31,8 +32,18 @@ export interface SimPot {
   ledger: LedgerLine[];
 }
 
+/** An error the contracts define, so practice can't invent a rule they don't have. */
+export type ContractRule = ContractErrorName<typeof potAbi | typeof potFactoryAbi>;
+
 export class PotRuleError extends Error {
   override name = 'PotRuleError';
+  /** What the contract reverts with when the same rule is broken. */
+  readonly rule: ContractRule;
+
+  constructor(rule: ContractRule, message: string) {
+    super(message);
+    this.rule = rule;
+  }
 }
 
 export function newSimPot(input: {
@@ -60,6 +71,12 @@ export function newSimPot(input: {
   };
 }
 
+/** Pot.initialize on a fund that already has its terms: refused for everyone, with the contract's errors in its order. */
+export function initialize(pot: SimPot, caller: Address, factory: Address): never {
+  if (getAddress(caller) !== getAddress(factory)) throw new PotRuleError('OnlyFactory', 'Only the factory can set a fund’s terms.');
+  throw new PotRuleError('AlreadyInitialized', `The terms of ${pot.address} are already set.`);
+}
+
 export function status(pot: SimPot, now: number): PotStatus {
   if (pot.released) return 'released';
   if (pot.raised >= pot.goal) return 'goalMet';
@@ -82,7 +99,7 @@ export function deliver(pot: SimPot, slip: Address, amount: bigint): SimPot {
 export function sweep(pot: SimPot, slip: Address, now: number): { pot: SimPot; amount: bigint; counted: boolean } {
   const s = getAddress(slip);
   const amount = pot.waiting[s] ?? 0n;
-  if (amount === 0n) throw new PotRuleError('Nothing has arrived for this slip yet.');
+  if (amount === 0n) throw new PotRuleError('NothingToSweep', 'Nothing has arrived for this slip yet.');
   const counted = status(pot, now) === 'open';
   const next: SimPot = {
     ...pot,
@@ -103,8 +120,8 @@ export function sweep(pot: SimPot, slip: Address, now: number): { pot: SimPot; a
 
 /** Pot.release */
 export function release(pot: SimPot, now: number): { pot: SimPot; amount: bigint } {
-  if (pot.released) throw new PotRuleError('This fund has already paid out.');
-  if (pot.raised < pot.goal) throw new PotRuleError('The goal has not been met.');
+  if (pot.released) throw new PotRuleError('AlreadyReleased', 'This fund has already paid out.');
+  if (pot.raised < pot.goal) throw new PotRuleError('GoalNotMet', 'The goal has not been met.');
   return {
     amount: pot.raised,
     pot: {
@@ -123,16 +140,16 @@ export async function refund(
   now: number,
 ): Promise<{ pot: SimPot; nonce: bigint }> {
   const s = getAddress(input.slip);
-  if (now > input.expiry) throw new PotRuleError('This refund signature has expired. Sign a new one.');
+  if (now > input.expiry) throw new PotRuleError('SignatureExpired', 'This refund signature has expired. Sign a new one.');
   const nonce = pot.nonces[s] ?? 0n;
   const signer = await recoverTypedDataAddress({
     ...refundTypedData({ slip: s, to: getAddress(input.to), amount: input.amount, nonce, expiry: BigInt(input.expiry) }, pot.address, input.chainId),
     signature: input.signature,
   });
-  if (signer !== s) throw new PotRuleError('This refund was not signed by the slip.');
+  if (signer !== s) throw new PotRuleError('InvalidSignature', 'This refund was not signed by the slip.');
   const owed = refundable(pot, s, now);
-  if (owed === 0n || input.amount <= 0n) throw new PotRuleError('This slip has nothing to take back right now.');
-  if (input.amount > owed) throw new PotRuleError('That is more than this slip is owed.');
+  if (owed === 0n || input.amount <= 0n) throw new PotRuleError('NothingToRefund', 'This slip has nothing to take back right now.');
+  if (input.amount > owed) throw new PotRuleError('AmountExceedsRefundable', 'That is more than this slip is owed.');
 
   const lateAmount = pot.late[s] ?? 0n;
   const fromLate = input.amount < lateAmount ? input.amount : lateAmount;

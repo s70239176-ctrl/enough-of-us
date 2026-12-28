@@ -53,6 +53,16 @@ export interface PracticeControls {
   offset(): number;
 }
 
+/** A call to put to the contracts without sending it, so nothing moves and nobody pays gas. */
+export type TrialCall =
+  | { kind: 'release'; pot: Address }
+  | { kind: 'initialize'; pot: Address; terms: Pick<PotSummary, 'token' | 'payee' | 'goal' | 'deadline' | 'title' | 'details'> }
+  | { kind: 'refund'; pot: Address; slip: Address; to: Address; amount: bigint; expiry: bigint; signature: Hex }
+  | { kind: 'createPot'; params: PotParams; signature: Hex };
+
+/** What the contracts said: they would carry the call out, or they refuse it with one of their own named errors. */
+export type TrialAnswer = { accepted: true } | { accepted: false; error: string };
+
 export interface Backend {
   readonly mode: Mode;
   readonly chainId: number;
@@ -96,6 +106,12 @@ export interface Backend {
     signature: Hex;
     depositAddress: string;
   }): Promise<Hex | null>;
+
+  /**
+   * Asks whether a call from `from` would succeed right now. Throws unless the contracts themselves answered: a network
+   * failure must never pass for a refusal.
+   */
+  tryCall(call: TrialCall, from: Address): Promise<TrialAnswer>;
 
   /** Typed data the payee signs to create a pot here. */
   createPotRequest(params: PotParams): { typedData: ReturnType<typeof createPotTypedData>; pot: Address };

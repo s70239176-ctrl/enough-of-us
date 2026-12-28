@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { privateKeyToAccount } from 'viem/accounts';
 import { refundTypedData } from '../lib/eip712';
 import { MemoryStorage, newSlip, slipAddress } from '../lib/slip';
-import { PRACTICE_CHAIN_ID, createPracticeBackend } from './practice';
+import { PRACTICE_CHAIN_ID, PRACTICE_MET_FUND, PRACTICE_OPEN_FUND, createPracticeBackend } from './practice';
 
 const USDT = 10n ** 18n;
 const ZADDR = 'u1practice-fresh-address';
@@ -30,14 +30,17 @@ describe('practice backend: both golden paths, as the pages drive them', () => {
     return slip;
   }
 
-  it('starts with two practice pots that already have contributions', async () => {
+  it('starts with two practice pots still raising and one ready to pay out', async () => {
     const backend = createPracticeBackend(new MemoryStorage() as unknown as Storage);
     const pots = await backend.featuredPots();
-    expect(pots).toHaveLength(2);
+    expect(pots.map((p) => p.address)).toEqual([PRACTICE_OPEN_FUND, expect.any(String), PRACTICE_MET_FUND]);
     const tenants = await backend.pot(pots[0]!.address);
     expect(tenants.raised).toBe(35n * USDT);
     expect(tenants.status).toBe('open');
     expect((await backend.ledger(tenants.address, 99)).every((l) => l.kind === 'contribution')).toBe(true);
+    expect((await backend.pot(PRACTICE_MET_FUND)).status).toBe('goalMet');
+    await backend.release(PRACTICE_MET_FUND);
+    expect(await backend.pot(PRACTICE_MET_FUND)).toMatchObject({ status: 'released', balance: 0n });
   });
 
   it('missed goal: contribute, fast-forward past the deadline, refund with the slip’s signature', async () => {

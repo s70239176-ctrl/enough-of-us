@@ -1632,6 +1632,23 @@ figcaption {
   margin: 10px 0 12px;
 }
 
+/* Above the row's own link, which covers the whole entry. */
+.register-figures .button,
+.register-figures p a {
+  position: relative;
+  z-index: 1;
+}
+
+.register-figures .button {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.register-figures [role='alert'] {
+  margin-top: 10px;
+  color: var(--bad);
+}
+
 .two-up {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1654,6 +1671,74 @@ figcaption {
 
 .costs td {
   vertical-align: baseline;
+}
+
+.status-held {
+  color: var(--good);
+}
+
+.status-held::before {
+  background: currentColor;
+}
+
+.status-breach {
+  color: var(--bad);
+}
+
+.status-breach::before {
+  background: currentColor;
+}
+
+/* Try to cheat this fund: what is asked on the left, the contract's answer on the right */
+
+.attempts {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.attempts > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem;
+  gap: 0 32px;
+  align-content: start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.attempts h3 {
+  font: 600 1rem/1.45 var(--sans);
+  letter-spacing: 0;
+}
+
+.attempts p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.attempts .attempt-because {
+  margin-top: 8px;
+  color: var(--ink);
+}
+
+.attempt-answer {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.attempt-answer code {
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+
+.attempts-summary {
+  margin: 0;
+  font-weight: 600;
 }
 
 .limits > div {
@@ -2492,6 +2577,45 @@ figcaption {
   border-top: 1px solid var(--ink);
 }
 
+.proof-sections .empty {
+  align-self: start;
+}
+
+.payouts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.payouts > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.payouts p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.payout-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+}
+
+.payout-action > p {
+  flex-basis: 100%;
+  color: var(--bad);
+}
+
 .rules td {
   color: var(--ink-2);
 }
@@ -2687,6 +2811,17 @@ figcaption {
 
   .section-head {
     margin-bottom: 32px;
+  }
+
+  .attempts > li {
+    display: block;
+  }
+
+  .attempt-answer {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    margin-top: 10px;
   }
 
   .hero .container {

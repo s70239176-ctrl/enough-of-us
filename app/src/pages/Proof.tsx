@@ -1,9 +1,13 @@
-import { Fragment } from 'react';
-import { ExternalLink, Link, Notice } from '../components';
+import { Fragment, useState } from 'react';
+import type { Address } from 'viem';
+import { PRACTICE_MET_FUND, PRACTICE_OPEN_FUND } from '../backend/practice';
+import { ExternalLink, Link, Loading, Notice, Spinner, TxLink } from '../components';
 import { chainDeployment } from '../config';
-import { useApp } from '../hooks';
+import { useApp, useAsync, useBackendVersion, useRelease } from '../hooks';
 import { CHECKS, RULES } from '../lib/proofRules';
-import { formatDateTime, swapExplorer, zcashExplorer } from '../lib/format';
+import { formatDateTime, formatUsd, shortHex, swapExplorer, zcashExplorer } from '../lib/format';
+import type { PotSummary } from '../lib/pot';
+import { href } from '../router';
 import type { Deployment } from '../deployments';
 
 function evidenceUrl(kind: Deployment['evidence'][number]['kind'], ref: string, txUrl: (h: `0x${string}`) => string | null): string | null {
@@ -25,9 +29,91 @@ const breakable = (name: string) =>
     </Fragment>
   ));
 
-export function Proof() {
+function Payout({ pot, onReleased }: { pot: PotSummary; onReleased: () => void }) {
   const { backend } = useApp();
+  const { release, releasing, result } = useRelease(backend, pot.address, onReleased);
+  const payeeUrl = backend.addressUrl(pot.payee);
+  return (
+    <li>
+      <div>
+        <h3>
+          <Link to={{ page: 'pot', pot: pot.address }}>{pot.title}</Link>
+        </h3>
+        <p>
+          {formatUsd(pot.raised)} to {payeeUrl ? <ExternalLink href={payeeUrl}>{shortHex(pot.payee)}</ExternalLink> : <code>{shortHex(pot.payee)}</code>}
+        </p>
+      </div>
+      <div className="payout-action" role="status">
+        {result && 'hash' in result ? (
+          <>
+            <span className="status status-released">Paid out</span>
+            <TxLink backend={backend} hash={result.hash} />
+          </>
+        ) : (
+          <button className="button button-primary" onClick={() => void release()} disabled={releasing}>
+            {releasing ? <Spinner label="Sending…" /> : 'Release'}
+            <span className="visually-hidden"> {pot.title}</span>
+          </button>
+        )}
+        {result && 'error' in result && <p>{result.error}</p>}
+      </div>
+    </li>
+  );
+}
+
+/** Funds that met their goal and wait to be paid out: one real transaction any visitor can make without a wallet. */
+function ReadyToPayOut() {
+  const { backend } = useApp();
+  const version = useBackendVersion(backend);
+  // A fund released here stays in the list, so its transaction can still be opened.
+  const [released, setReleased] = useState<Address[]>([]);
+  const pots = useAsync(async () => {
+    const featured = await backend.featuredPots();
+    const read = await Promise.allSettled(featured.map((f) => backend.pot(f.address)));
+    if (featured.length > 0 && read.every((r) => r.status === 'rejected')) throw new Error('The funds couldn’t be read from the network.');
+    return read.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
+  }, [backend, version]);
+  const ready = pots.data?.filter((p) => p.status === 'goalMet' || released.includes(p.address));
+
+  return (
+    <section className="split" id="payout" aria-labelledby="payout-title">
+      <header>
+        <h2 id="payout-title">Release a payout yourself</h2>
+        <p>
+          Once a goal is met, anyone can send the money on. You need no wallet and pay no fee: our relayer covers it, and the
+          contract can only pay the payee who signed.
+        </p>
+      </header>
+      {pots.loading && !pots.data ? (
+        <Loading />
+      ) : pots.error && !pots.data ? (
+        <Notice tone="error">
+          {pots.error.message}{' '}
+          <button className="button button-small" onClick={pots.reload}>
+            Try again
+          </button>
+        </Notice>
+      ) : ready && ready.length > 0 ? (
+        <ul className="payouts">
+          {ready.map((p) => (
+            <Payout key={p.address} pot={p} onReleased={() => setReleased((r) => [...r, p.address])} />
+          ))}
+        </ul>
+      ) : (
+        <p className="empty">
+          {pots.data?.length ? 'No fund is waiting to be paid out right now. Each one pays out once.' : 'No live fund is waiting yet.'}{' '}
+          <a href={href({ page: 'pot', pot: PRACTICE_MET_FUND }, true)}>Release one with practice money</a>
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function Proof() {
+  const { backend, practice } = useApp();
   const deployment = chainDeployment();
+  const live = practice ? undefined : deployment?.pots[0]?.address;
+  const cheatLink = href({ page: 'pot', pot: live ?? PRACTICE_OPEN_FUND, cheat: true }, !live);
 
   return (
     <article>
@@ -124,10 +210,15 @@ export function Proof() {
       )}
 
       <div className="proof-sections">
+        <ReadyToPayOut />
+
         <section className="split" aria-labelledby="rules">
           <header>
             <h2 id="rules">Rules the contracts enforce</h2>
             <p>Each rule names a test that fails if the rule is ever broken.</p>
+            <p>
+              <a href={cheatLink}>{live ? 'Try to cheat a live fund' : 'Try to cheat a practice fund'}</a>
+            </p>
           </header>
           <table className="rules stack">
             <thead>

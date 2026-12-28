@@ -4,7 +4,9 @@
  */
 import {
   type Address,
+  BaseError,
   type Chain,
+  ContractFunctionRevertedError,
   type Hex,
   createPublicClient,
   erc20Abi,
@@ -12,13 +14,14 @@ import {
   getAddress,
   http,
 } from 'viem';
+import { potAbi, potFactoryAbi } from '../lib/abi.generated';
 import { createPotTypedData, forwarderOf, predictPot, type PotParams } from '../lib/eip712';
 import { OneClickClient, contributionQuoteRequest, refundQuoteRequest, type QuoteResponse } from '../lib/oneclick';
 import { readLedger, readPot, readSlipPosition } from '../lib/pot';
 import { type RelayRequest, sendRelay } from '../lib/relay';
 import { SAMPLE_SHIELDED_ADDRESSES } from '../lib/sampleAddresses';
 import type { Deployment } from '../deployments';
-import type { Backend, Estimate, Mode, SwapQuote } from './types';
+import type { Backend, Estimate, Mode, SwapQuote, TrialCall } from './types';
 
 /** Fixed, valid placeholders for price estimates before the contributor has chosen anything: no user data leaves. */
 export const ESTIMATE_FORWARDER: Address = '0x6A31Cb5CA3e31B5C080E6e0c4efE9Ab134f39917';
@@ -71,6 +74,40 @@ export function createChainBackend(config: ChainBackendConfig): Backend {
     const receipt = await client.waitForTransactionReceipt({ hash, timeout: 60_000 });
     if (receipt.status !== 'success') throw new Error('The transaction failed on-chain. Check the fund again and retry.');
     return hash;
+  };
+
+  /** eth_call: the contract runs the whole call against the chain's current state, and the result is thrown away. */
+  const simulate = (call: TrialCall, account: Address): Promise<unknown> => {
+    switch (call.kind) {
+      case 'release':
+        return client.simulateContract({ account, address: call.pot, abi: potAbi, functionName: 'release' });
+      case 'initialize': {
+        const { token, payee, goal, deadline, title, details } = call.terms;
+        return client.simulateContract({
+          account,
+          address: call.pot,
+          abi: potAbi,
+          functionName: 'initialize',
+          args: [token, payee, goal, BigInt(deadline), title, details],
+        });
+      }
+      case 'refund':
+        return client.simulateContract({
+          account,
+          address: call.pot,
+          abi: potAbi,
+          functionName: 'refund',
+          args: [call.slip, call.to, call.amount, call.expiry, call.signature],
+        });
+      case 'createPot':
+        return client.simulateContract({
+          account,
+          address: requireDeployment().factory,
+          abi: potFactoryAbi,
+          functionName: 'createPot',
+          args: [call.params, call.signature],
+        });
+    }
   };
 
   const requireDeployment = (): Deployment => {
@@ -157,6 +194,19 @@ export function createChainBackend(config: ChainBackendConfig): Backend {
         signature,
         depositAddress: getAddress(depositAddress),
       }),
+
+    async tryCall(call, from) {
+      try {
+        await simulate(call, from);
+        return { accepted: true };
+      } catch (error) {
+        const revert = error instanceof BaseError ? error.walk((e) => e instanceof ContractFunctionRevertedError) : null;
+        // An RPC's own failures can look like a revert too. Only an error the contract's ABI names is the contract's answer.
+        const name = revert instanceof ContractFunctionRevertedError ? revert.data?.errorName : undefined;
+        if (name) return { accepted: false, error: name };
+        throw error;
+      }
+    },
 
     createPotRequest(params: PotParams) {
       const dep = requireDeployment();

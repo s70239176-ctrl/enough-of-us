@@ -1,10 +1,10 @@
 import type { Address } from 'viem';
 import type { Backend, FeaturedPot } from '../backend/types';
-import { ExternalLink, Ledger, Link, Loading, Notice, ScrollButton, StatusLabel, Tally } from '../components';
+import { ExternalLink, Ledger, Link, Loading, Notice, ScrollButton, Spinner, StatusLabel, Tally, TxLink } from '../components';
 import { chainDeployment, practiceMode } from '../config';
 import { Seal, Strip } from '../engraving';
 import { DonorListComparison, MoneyRoute, RedactedRecord } from '../figures';
-import { useApp, useAsync, useBackendVersion, useNow } from '../hooks';
+import { useApp, useAsync, useBackendVersion, useNow, useRelease } from '../hooks';
 import { MEASURED_COSTS } from '../lib/constants';
 import { formatTimeLeft, formatUsd, formatUsdShort, shortHex } from '../lib/format';
 import { href } from '../router';
@@ -63,6 +63,7 @@ function HeroStatement({ backend, address }: { backend: Backend; address: Addres
 function RegisterEntry({ backend, fund }: { backend: Backend; fund: FeaturedPot }) {
   const now = useNow(backend, 30_000);
   const { pot, lines } = useFund(backend, fund.address);
+  const { release, releasing, result } = useRelease(backend, fund.address, pot.reload);
   const p = pot.data;
   return (
     <li>
@@ -82,7 +83,15 @@ function RegisterEntry({ backend, fund }: { backend: Backend; fund: FeaturedPot 
           <p>
             <StatusLabel status={p.status} />
             {p.status === 'open' && <span className="muted">{formatTimeLeft(p.deadline, now)}</span>}
+            {result && 'hash' in result && result.hash && <TxLink backend={backend} hash={result.hash} label="Transaction" />}
           </p>
+          {p.status === 'goalMet' && (
+            <button className="button button-small" onClick={() => void release()} disabled={releasing}>
+              {releasing ? <Spinner label="Sending to the payee…" /> : 'Release it to the payee'}
+              <span className="visually-hidden">: {p.title}</span>
+            </button>
+          )}
+          {result && 'error' in result && <p role="alert">{result.error}</p>}
         </div>
       )}
     </li>

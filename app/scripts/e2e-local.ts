@@ -7,6 +7,7 @@ import { type Address, type Hex, formatEther, formatUnits } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { createChainBackend } from '../src/backend/chain';
 import type { Backend } from '../src/backend/types';
+import { attemptsFor, runAttempt } from '../src/lib/attempts';
 import { REFUND_SIGNATURE_TTL_SECONDS } from '../src/lib/constants';
 import { refundTypedData } from '../src/lib/eip712';
 import { formatUsd } from '../src/lib/format';
@@ -79,6 +80,23 @@ async function signedRefund(slip: Slip, to: Address, amount: bigint, nonce: bigi
   return () => sendRelay(stack.urls.relayer, { action: 'refund', pot: slip.pot, slip: address, to, amount, expiry, signature });
 }
 
+/** Puts every question behind "Try to cheat this fund" to the real contracts, and checks that asking changes nothing. */
+async function tryToCheat(address: Address): Promise<string> {
+  const chainTime = await stack.chainNow();
+  const asked = { ...backend, now: () => chainTime };
+  const before = await backend.pot(address);
+  const attempts = attemptsFor(before);
+  for (const attempt of attempts) {
+    const outcome = await runAttempt(asked, attempt);
+    const expected = attempt.expected === null
+      ? { kind: 'accepted', asExpected: true }
+      : { kind: 'refused', error: attempt.expected, asExpected: true };
+    assert.deepEqual(outcome, expected, attempt.title);
+  }
+  assert.deepEqual(await backend.pot(address), before);
+  return `${attempts.filter((a) => a.expected !== null).length} refused, 1 honest request accepted`;
+}
+
 try {
   console.log('\nGoal met');
   const metPot = await stack.createPot({ title: 'E2E: goal met', details: 'Local test pot.', goalUsd: 15, seconds: 86_400 });
@@ -102,6 +120,7 @@ try {
   await step('nobody can refund while the pot is open, even with a valid signature', async () => {
     await assert.rejects(await signedRefund(metSlip, stack.payee.address, usdt(5), 0n), /nothing to refund for this slip/i);
   });
+  await step('“Try to cheat this fund” is refused while it is open', () => tryToCheat(metPot));
   await step('$10 more meets the goal', async () => {
     await contribute(metPot, 10);
     assert.equal((await backend.pot(metPot)).status, 'goalMet');
@@ -118,6 +137,7 @@ try {
   await step('nobody can refund after the payout', async () => {
     await assert.rejects(await signedRefund(metSlip, stack.payee.address, usdt(5), 0n), /nothing to refund for this slip/i);
   });
+  await step('“Try to cheat this fund” is refused after the payout', () => tryToCheat(metPot));
   await step('it cannot be released twice', () => assert.rejects(backend.release(metPot), /already been paid out/i));
 
   console.log('\nGoal missed');
@@ -132,6 +152,7 @@ try {
     assert.equal((await backend.pot(missedPot)).status, 'failed');
     await assert.rejects(backend.release(missedPot), /goal has not been met/i);
   });
+  await step('“Try to cheat this fund” is refused after a missed goal', () => tryToCheat(missedPot));
   await step('a refund cannot be redirected by whoever relays it', () =>
     assert.rejects(refund(slips[0]!, stack.relayer), /signature does not match/i),
   );

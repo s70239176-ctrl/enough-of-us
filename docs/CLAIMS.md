@@ -2,7 +2,7 @@
 
 Each row links the line of code that makes the claim true and the test or check behind it. `npm run check:docs` (in `app/`) fails if a linked line moves or a named test disappears.
 
-"Mainnet" says whether the claim has been shown with a real transaction on BNB Chain. On 22 Dec 2026, nothing has yet.
+"Mainnet" says whether the claim has been shown with a real transaction on BNB Chain. On 28 Dec 2026, nothing has yet.
 
 | # | Claim | Code | Proof | Mainnet |
 |---|---|---|---|---|
@@ -24,7 +24,10 @@ Each row links the line of code that makes the claim true and the test or check 
 | 16 | The contracts have no owner and can't be upgraded | [`constructor(IERC20 token`](../contracts/src/PotFactory.sol#L71) sets every value once | No function in `contracts/src` checks for an owner or changes the terms | Not yet |
 | 17 | Funds are capped at $100 | [`100e18`](../contracts/script/Deploy.s.sol#L35) | `test_deploy_setsTheTokenAndTheSmallGoalLimits`, `test_createPot_goalBounds` | Not yet |
 | 18 | It works with the real USDT contract | [`BSC_USDT =`](../contracts/script/Deploy.s.sol#L15) | `test_fork_goalMet_payeeIsPaidInRealUsdt` | Not yet |
-| 19 | The page contacts only our site, 1Click and two BNB Chain RPC providers | [`connect-src`](../app/scripts/build-vercel.ts#L25) | The browser blocks anything else; checked with a request to another host on 22 Dec 2026 | Not needed |
+| 19 | Anyone can put seven requests to a fund's contract without sending them; it refuses the six that cheat and accepts the honest one | [`async tryCall(call, from)`](../app/src/backend/chain.ts#L198), [`export function attemptsFor`](../app/src/lib/attempts.ts#L110) | `npm run e2e`: "Try to cheat this fund" is refused while a fund is open, after a payout and after a missed goal | Not yet |
+| 20 | A network failure is never shown as a refusal | [`if (name) return { accepted: false`](../app/src/backend/chain.ts#L206) | [`instead of calling it a refusal`](../app/src/backend/chain.test.ts#L49) | Not needed |
+| 21 | Anyone can release a fund that met its goal, with no wallet | [`export function useRelease`](../app/src/hooks.ts#L84) | `npm run e2e`: "anyone can release, and only the payee is paid" | Not yet |
+| 22 | The page contacts only our site, 1Click and two BNB Chain RPC providers | [`connect-src`](../app/scripts/build-vercel.ts#L25) | The browser blocks anything else; checked with a request to another host on 22 Dec 2026 | Not needed |
 
 ## Measured numbers
 
@@ -33,7 +36,7 @@ Each row links the line of code that makes the claim true and the test or check 
 | A $5 contribution costs $5.07 of ZEC, and its refund returns $4.76 | 1Click dry quotes, 22 Dec 2026, 15:54 UTC. For $10: $10.13 and $9.72. For $25: $25.32 and $24.60 |
 | About 8 minutes in, about 2.5 minutes back | 1Click's own estimates in the same quotes: 460 and 152 seconds |
 | Two swaps cost about 6%, 4% and 3% | ZEC returned divided by ZEC paid, for $5, $10 and $25: 93.9%, 95.9%, 97.1% |
-| 21 end-to-end checks | `npm run e2e` |
+| 24 end-to-end checks | `npm run e2e` |
 | 20,480 random calls per invariant run | `forge test --match-path "contracts/test/invariant/*"` |
 
 ## What's simulated

@@ -62,7 +62,7 @@ Money held in ZEC becomes USDT at work on BNB Chain, and the same contracts suit
 
 | Criterion | Where to see it | Evidence |
 |---|---|---|
-| Functionality | Both endings, in practice mode | `npm run e2e`: 21 checks through both endings on a mainnet fork |
+| Functionality | Both endings, in practice mode | `npm run e2e`: 24 checks through both endings on a mainnet fork |
 | Practical ZEC adoption | "Why ZEC" above | [Claims 1 to 8](docs/CLAIMS.md) |
 | Value to BNB Chain | The fund page and its ledger | [Contract tests](docs/SECURITY.md#what-we-prove) |
 | User experience | The steps above | No account, no BNB, no wallet needed to try |

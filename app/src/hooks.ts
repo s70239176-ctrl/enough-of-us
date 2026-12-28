@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { Address, Hex } from 'viem';
 import type { Backend } from './backend/types';
 
 export interface AppContextValue {
@@ -77,6 +78,25 @@ export function useInterval(fn: () => void, ms: number, active: boolean) {
     const id = window.setInterval(() => saved.current(), ms);
     return () => window.clearInterval(id);
   }, [ms, active]);
+}
+
+/** Pays out a fund that met its goal. Anyone may: the relayer pays the gas, and the contract can only pay the payee. */
+export function useRelease(backend: Backend, address: Address, onReleased: () => void) {
+  const [releasing, setReleasing] = useState(false);
+  const [result, setResult] = useState<{ hash: Hex | null } | { error: string }>();
+  async function release() {
+    setReleasing(true);
+    setResult(undefined);
+    try {
+      setResult({ hash: await backend.release(address) });
+      onReleased();
+    } catch (error) {
+      setResult({ error: friendlyError(error) });
+    } finally {
+      setReleasing(false);
+    }
+  }
+  return { release, releasing, result };
 }
 
 /** Turns any thrown value into a sentence fit for the page. */

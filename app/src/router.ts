@@ -7,7 +7,8 @@ import { type Address, getAddress, isAddress } from 'viem';
 
 export type Route =
   | { page: 'home' }
-  | { page: 'pot'; pot: Address }
+  /** `cheat` opens the page at “Try to cheat this fund”. */
+  | { page: 'pot'; pot: Address; cheat?: true }
   | { page: 'contribute'; pot: Address }
   | { page: 'slips' }
   | { page: 'create' }
@@ -31,6 +32,7 @@ export function parseHash(hash: string): Location {
   else if (first === 'proof' && !second) route = { page: 'proof' };
   else if (first === 'fund' && second && isAddress(second, { strict: false })) {
     if (!third) route = { page: 'pot', pot: getAddress(second) };
+    else if (third === 'cheat') route = { page: 'pot', pot: getAddress(second), cheat: true };
     else if (third === 'contribute') route = { page: 'contribute', pot: getAddress(second) };
   }
   return { practice, route };
@@ -42,7 +44,7 @@ export function href(route: Route, practice: boolean): string {
     case 'home':
       return practice ? '#/practice' : '#/';
     case 'pot':
-      return `${prefix}/fund/${route.pot}`;
+      return `${prefix}/fund/${route.pot}${route.cheat ? '/cheat' : ''}`;
     case 'contribute':
       return `${prefix}/fund/${route.pot}/contribute`;
     case 'slips':

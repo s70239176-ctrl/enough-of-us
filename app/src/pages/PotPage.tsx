@@ -1,14 +1,15 @@
-import { useState } from 'react';
-import type { Address, Hex } from 'viem';
+import { useEffect, useRef } from 'react';
+import type { Address } from 'viem';
+import { CheatCheck } from '../CheatCheck';
 import { ExternalLink, Ledger, Link, Loading, Notice, Spinner, StatusLabel, Tally, TxLink } from '../components';
 import { slipStore } from '../config';
 import { Seal, Strip } from '../engraving';
 import { RaisedChart } from '../figures';
-import { friendlyError, useApp, useAsync, useBackendVersion, useNow } from '../hooks';
+import { friendlyError, useApp, useAsync, useBackendVersion, useNow, useRelease } from '../hooks';
 import { formatDateTime, formatTimeLeft, formatUsd, formatUsdShort, shortHex } from '../lib/format';
 import { contributionWindow } from '../lib/pot';
 
-export function PotPage({ address }: { address: Address }) {
+export function PotPage({ address, cheat = false }: { address: Address; cheat?: boolean }) {
   const { backend, practice } = useApp();
   const version = useBackendVersion(backend);
   const now = useNow(backend);
@@ -17,10 +18,16 @@ export function PotPage({ address }: { address: Address }) {
     () => (pot.data ? backend.ledger(address, pot.data.ledgerLength) : Promise.resolve([])),
     [backend, address, version, pot.data?.ledgerLength],
   );
-  const [releasing, setReleasing] = useState(false);
-  const [releaseResult, setReleaseResult] = useState<{ hash: Hex | null } | { error: string }>();
+  const { release, releasing, result: releaseResult } = useRelease(backend, address, pot.reload);
   const mySlips = slipStore.forPot(address, backend.chainId);
   const unrefunded = mySlips.filter((r) => !r.refund).length;
+
+  // A link straight to the cheat check waits for the statement above it, or the page would shift after the jump.
+  const cheatSection = useRef<HTMLElement>(null);
+  const ready = pot.data !== undefined && ledger.data !== undefined && ledger.data.length === pot.data.ledgerLength;
+  useEffect(() => {
+    if (cheat && ready) cheatSection.current?.focus();
+  }, [cheat, ready]);
 
   if (pot.loading && !pot.data) return <Loading label="Reading the fund…" />;
   if (pot.error && !pot.data) {
@@ -35,20 +42,6 @@ export function PotPage({ address }: { address: Address }) {
   const paidAt = ledger.data?.find((l) => l.kind === 'release')?.time;
   const payeeUrl = backend.addressUrl(p.payee);
   const potUrl = backend.addressUrl(p.address);
-
-  async function release() {
-    setReleasing(true);
-    setReleaseResult(undefined);
-    try {
-      const hash = await backend.release(address);
-      setReleaseResult({ hash });
-      pot.reload();
-    } catch (error) {
-      setReleaseResult({ error: friendlyError(error) });
-    } finally {
-      setReleasing(false);
-    }
-  }
 
   return (
     <article className="fund">
@@ -83,7 +76,7 @@ export function PotPage({ address }: { address: Address }) {
               <>
                 <p className="panel-note">Anyone can send the money on. It can only go to the payee, {shortHex(p.payee)}.</p>
                 <div className="actions">
-                  <button className="button button-primary button-wide" onClick={release} disabled={releasing}>
+                  <button className="button button-primary button-wide" onClick={() => void release()} disabled={releasing}>
                     {releasing ? <Spinner label="Sending to the payee…" /> : `Release ${formatUsdShort(p.raised)} to the payee`}
                   </button>
                 </div>
@@ -208,6 +201,9 @@ export function PotPage({ address }: { address: Address }) {
               </div>
             </div>
           </section>
+
+          {/* A new status means new questions, so earlier answers are cleared. */}
+          <CheatCheck key={p.status} pot={p} sectionRef={cheatSection} />
         </div>
       </div>
     </article>

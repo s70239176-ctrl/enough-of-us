@@ -23,7 +23,7 @@ const TITLES: Record<Route['page'], string> = {
 function Page({ route }: { route: Exclude<Route, { page: 'home' }> }) {
   switch (route.page) {
     case 'pot':
-      return <PotPage key={route.pot} address={route.pot} />;
+      return <PotPage key={route.pot} address={route.pot} cheat={route.cheat === true} />;
     case 'contribute':
       return <Contribute key={route.pot} pot={route.pot} />;
     case 'slips':

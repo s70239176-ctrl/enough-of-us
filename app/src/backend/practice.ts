@@ -12,7 +12,9 @@ import { formatZec } from '../lib/zcashWallet';
 import {
   type SimPot,
   deliver,
+  PotRuleError,
   fromJson,
+  initialize,
   newSimPot,
   position,
   refund,
@@ -21,7 +23,7 @@ import {
   sweep,
   toJson,
 } from './practiceEngine';
-import type { Backend, Estimate, PracticeControls, SwapQuote } from './types';
+import type { Backend, Estimate, PracticeControls, SwapQuote, TrialCall } from './types';
 
 export const PRACTICE_CHAIN_ID = 1337;
 const STORAGE_KEY = 'enough-of-us.practice.v1';
@@ -53,13 +55,16 @@ interface PracticeSwap {
 }
 
 interface PracticeState {
-  version: 1;
+  version: 2;
   offset: number;
   pots: SimPot[];
   swaps: Record<string, PracticeSwap>;
 }
 
 const potAddress = (id: string): Address => getAddress(keccak256(toBytes(`practice pot ${id}`)).slice(0, 42));
+/** The practice funds other pages link to: one still raising, and one that has met its goal and waits to be paid out. */
+export const PRACTICE_OPEN_FUND = potAddress('tenants');
+export const PRACTICE_MET_FUND = potAddress('traders');
 const randomDeposit = (kind: 'zcash' | 'evm') => {
   const bytes = keccak256(toBytes(generatePrivateKey()));
   return kind === 'evm' ? getAddress(bytes.slice(0, 42)) : `t1Practice${bytes.slice(2, 26)}`;
@@ -67,7 +72,7 @@ const randomDeposit = (kind: 'zcash' | 'evm') => {
 
 function seed(nowSeconds: number): PracticeState {
   const tenants = newSimPot({
-    address: potAddress('tenants'),
+    address: PRACTICE_OPEN_FUND,
     payee: practicePayee.address,
     goal: 60n * USDT,
     deadline: nowSeconds + 2 * 86_400,
@@ -86,15 +91,25 @@ function seed(nowSeconds: number): PracticeState {
     title: 'Night-shift workers: tribunal fund',
     details: 'Unpaid overtime claim. Pays a union-recommended solicitor if the goal is met; otherwise refunds everyone.',
   });
-  let t = tenants;
-  const earlier = [10, 5, 10, 10];
-  earlier.forEach((usd, i) => {
-    const slip = privateKeyToAddress(generatePrivateKey());
-    t = sweep(deliver(t, slip, BigInt(usd) * USDT), slip, tenants.createdAt + (i + 1) * 9000).pot;
+  const traders = newSimPot({
+    address: PRACTICE_MET_FUND,
+    payee: practicePayee.address,
+    goal: 25n * USDT,
+    deadline: nowSeconds + 86_400,
+    createdAt: nowSeconds - 2 * 86_400,
+    title: 'Street traders: licence appeal',
+    details: 'Traders are appealing against losing their licences. The goal is met, so anyone can send the money on to the solicitor.',
   });
-  const slip = privateKeyToAddress(generatePrivateKey());
-  const w = sweep(deliver(workers, slip, 10n * USDT), slip, workers.createdAt + 4000).pot;
-  return { version: 1, offset: 0, pots: [t, w], swaps: {} };
+  /** Earlier contributions, one slip each, evenly spaced from the day the fund opened. */
+  const contributed = (pot: SimPot, dollars: number[], every: number) =>
+    dollars.reduce((p, usd, i) => {
+      const slip = privateKeyToAddress(generatePrivateKey());
+      return sweep(deliver(p, slip, BigInt(usd) * USDT), slip, pot.createdAt + (i + 1) * every).pot;
+    }, pot);
+  const t = contributed(tenants, [10, 5, 10, 10], 9000);
+  const w = contributed(workers, [10], 4000);
+  const met = contributed(traders, [5, 10, 10], 21_000);
+  return { version: 2, offset: 0, pots: [t, w, met], swaps: {} };
 }
 
 function swapStatusAt(swap: PracticeSwap, nowMs: number): SwapStatus {
@@ -121,7 +136,7 @@ export function createPracticeBackend(storage: Storage | null = globalThis.local
       const raw = storage?.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = fromJson<PracticeState>(raw);
-        if (parsed.version === 1 && Array.isArray(parsed.pots)) return parsed;
+        if (parsed.version === 2 && Array.isArray(parsed.pots)) return parsed;
       }
     } catch {
       // fall through to a fresh practice world
@@ -170,6 +185,31 @@ export function createPracticeBackend(storage: Storage | null = globalThis.local
     const zats = (BigInt(tierUsd) * 100n * ZATS * (10_000n + SWAP_COST_BPS)) / ZEC_USD_CENTS / 10_000n;
     const amountIn = (zats * (10_000n + SLIPPAGE_BPS)) / 10_000n;
     return { amountIn, amountOut };
+  }
+
+  /** PotFactory.createPot's check that the payee signed exactly these terms. Returns the new fund's address. */
+  async function checkedTerms(params: PotParams, signature: Hex): Promise<Address> {
+    const { typedData, pot } = backend.createPotRequest(params);
+    const signer = await recoverTypedDataAddress({ ...typedData, signature });
+    if (signer !== getAddress(params.payee)) throw new PotRuleError('InvalidPayeeSignature', 'The payee did not sign these terms.');
+    if (state.pots.some((p) => p.address === pot)) throw new PotRuleError('PotAlreadyExists', 'This fund already exists.');
+    return pot;
+  }
+
+  /** Runs a call against the practice rules and throws the result away, as eth_call does on the live contracts. */
+  async function simulate(call: TrialCall, from: Address): Promise<void> {
+    switch (call.kind) {
+      case 'release':
+        release(getPot(call.pot), now());
+        return;
+      case 'initialize':
+        return initialize(getPot(call.pot), from, PRACTICE_FACTORY);
+      case 'refund':
+        await refund(getPot(call.pot), { ...call, expiry: Number(call.expiry), chainId: PRACTICE_CHAIN_ID }, now());
+        return;
+      case 'createPot':
+        await checkedTerms(call.params, call.signature);
+    }
   }
 
   function refundPrice(amount: bigint) {
@@ -299,6 +339,16 @@ export function createPracticeBackend(storage: Storage | null = globalThis.local
       return null;
     },
 
+    async tryCall(call, from) {
+      try {
+        await simulate(call, from);
+        return { accepted: true };
+      } catch (error) {
+        if (error instanceof PotRuleError) return { accepted: false, error: error.rule };
+        throw error;
+      }
+    },
+
     createPotRequest(params) {
       return {
         typedData: createPotTypedData(params, PRACTICE_FACTORY, PRACTICE_CHAIN_ID),
@@ -330,10 +380,7 @@ export function createPracticeBackend(storage: Storage | null = globalThis.local
         commit(seed(Math.floor(Date.now() / 1000)));
       },
       async createPot(params, signature) {
-        const { typedData, pot } = backend.createPotRequest(params);
-        const signer = await recoverTypedDataAddress({ ...typedData, signature });
-        if (signer !== getAddress(params.payee)) throw new Error('The payee did not sign these terms.');
-        if (state.pots.some((p) => p.address === pot)) throw new Error('This fund already exists.');
+        const pot = await checkedTerms(params, signature);
         const created = newSimPot({
           address: pot,
           payee: getAddress(params.payee),

@@ -12,6 +12,7 @@ describe('hash routes', () => {
     ['#/practice/create', true, { page: 'create' }],
     ['#/proof', false, { page: 'proof' }],
     [`#/fund/${POT.toLowerCase()}`, false, { page: 'pot', pot: POT }],
+    [`#/practice/fund/${POT}/cheat`, true, { page: 'pot', pot: POT, cheat: true }],
     [`#/practice/fund/${POT}/contribute`, true, { page: 'contribute', pot: POT }],
     ['#/fund/not-an-address', false, { page: 'notFound' }],
     [`#/fund/${POT}/elsewhere`, false, { page: 'notFound' }],
@@ -24,6 +25,7 @@ describe('hash routes', () => {
     const routes: Route[] = [
       { page: 'home' },
       { page: 'pot', pot: POT },
+      { page: 'pot', pot: POT, cheat: true },
       { page: 'contribute', pot: POT },
       { page: 'slips' },
       { page: 'create' },
