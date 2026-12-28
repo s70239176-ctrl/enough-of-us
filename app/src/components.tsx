@@ -128,7 +128,7 @@ export function Layout({ page, children }: { page: Route['page']; children: Reac
               <Mark />
               <span>Enough of Us</span>
             </p>
-            <p>Legal funds that pay one signed payee or refund everyone, and never learn who paid.</p>
+            <p>Funds that pay one signed payee or refund everyone, and never learn who paid.</p>
           </div>
           <div>
             <h2>Use it</h2>

@@ -1,10 +1,10 @@
-# Enough of Us: fund a lawyer without a donor list
+# Enough of Us: a fund that can refund you without knowing who you are
 
-**Contribute to a legal defence without joining a public donor list; if the goal is missed, everyone's refunded.**
+**Back a legal defence from shielded ZEC and stay off the donor list. If the goal is missed, your share comes back to a fresh shielded address.**
 
-You pay from shielded ZEC. The money is held as USDT on BNB Chain in a fund that can only ever pay one payee, who signed its terms. If the goal is missed, a one-time key in your browser sends your share back to a fresh shielded address. In live quotes on 22 Dec 2026, a $5 contribution cost $5.07 of ZEC and **its refund returned $4.76**.
+BNB Chain holds the money as USDT, in a fund that can only ever pay one payee, who signed its terms. The claim to your refund is a one-time key in your browser, not your name. In live quotes on 22 Dec 2026, a $5 contribution cost $5.07 of ZEC and **its refund returned $4.76**.
 
-> **Status, 22 Dec 2026:** built and tested against real USDT on a fork of BNB Chain mainnet. Not deployed to mainnet yet, so there are no live transactions to show.
+> **Status, 28 Dec 2026:** built and tested against real USDT on a fork of BNB Chain mainnet. Not deployed to mainnet yet, so there are no live transactions to show.
 
 Built for the **BNB Chain Privacy Hackathon** · Track: **Shielded Labs × NoirWallet, Bringing ZEC to BNB Chain**
 
@@ -24,19 +24,22 @@ npm run dev
 2. Press **Contribute**, pick an amount, and use the sample address. You'll see your return slip: the only claim to your money, held by you.
 3. Save the slip and pay. Seconds later your contribution is counted. (A real swap takes about 8 minutes.)
 4. Back on the fund page, press **Fast-forward past the deadline**, then open **My slips** and take your money back.
+5. On any fund page, press **Try all 7** under "Try to cheat this fund" and see what the contract's rules refuse.
 
 Practice mode runs in your browser. The money is pretend; the slip's key and its refund signature are real.
 
 ## Who it's for
 
-Twenty tenants want a lawyer, and everyone waits for someone else to go first, because the first name on the list is the one the landlord sees. A quarter of private renters in England said they [hadn't asked for repairs for fear of eviction](https://uk.news.yahoo.com/quarter-renters-not-ask-repairs-230100702.html) (YouGov for Shelter, 2023).
+**People who hold ZEC and want to give without being listed.** In 2026 the Tor Project ran a crowdfunding round with 580 donors. To show its totals in public it [had to take unshielded ZEC](https://forum.zcashcommunity.com/t/grant-proposal-using-zcash-in-an-internet-freedom-crowdfunding-campaign/55538/10), though ZEC holders had asked to give shielded. Its organiser wrote: "It's clear people want this kind of privacy for donation campaigns." (We have no connection to the Tor Project.)
 
-Our first users are people who already hold ZEC and would back a cause, but not publicly.
+**Legal funds need it most.** Twenty tenants want a lawyer, but the first name on a donor list is the first one the landlord reads. A quarter of private renters in England said they [hadn't asked for repairs for fear of eviction](https://uk.news.yahoo.com/quarter-renters-not-ask-repairs-230100702.html) (YouGov for Shelter, 2023).
 
-## Why ZEC
+## Why ZEC and BNB Chain
 
-- **Paying in.** Pay from an ordinary wallet and your address is on the fund's record forever. Shielded ZEC has no address to show.
-- **Getting it back.** An anonymous payment normally can't be refunded, because nobody knows who to send it to. Here the return slip, not a name, is the claim, and the refund arrives as shielded ZEC.
+- **ZEC** pays in without showing a wallet, and can be refunded at a fresh address that leads to nothing else. On BNB Chain, every payment shows the wallet it came from.
+- **BNB Chain** holds the dollars to a payee, a goal and a deadline that nobody can change. Zcash has no contracts that could.
+
+## What ZEC does
 
 | ZEC and NoirWallet feature | What it does here | Code |
 |---|---|---|
@@ -49,24 +52,24 @@ NEAR Intents 1Click does the swaps, both ways: [`export function contributionQuo
 
 ## What BNB Chain does
 
-BNB Chain holds the money and enforces the promise. Each fund is its own `Pot` contract, with no owner and no upgrades.
+It enforces the promise. Each fund is its own `Pot` contract, with no owner and no upgrades.
 
 - A fund exists only if its payee signed the exact terms: [`function createPot(`](contracts/src/PotFactory.sol#L86)
 - Goal met: anyone can release, and only that payee is paid: [`function release()`](contracts/src/Pot.sol#L213)
 - Goal missed: only the slip's signature moves its money, and only where it signed: [`function refund(`](contracts/src/Pot.sol#L232)
 - Contributors never need BNB. A relayer pays the gas and can't redirect anything: [`async function relay(`](app/server/relay.ts#L54)
 
-Money held in ZEC becomes USDT at work on BNB Chain, and the same contracts suit any small group fund that must be able to refund people it can't name.
+ZEC becomes USDT at work on BNB Chain, and the same contracts suit any group fund that must refund people it can't name.
 
 ## Judging criteria: where to look
 
 | Criterion | Where to see it | Evidence |
 |---|---|---|
 | Functionality | Both endings, in practice mode | `npm run e2e`: 24 checks through both endings on a mainnet fork |
-| Practical ZEC adoption | "Why ZEC" above | [Claims 1 to 8](docs/CLAIMS.md) |
-| Value to BNB Chain | The fund page and its ledger | [Contract tests](docs/SECURITY.md#what-we-prove) |
+| Practical ZEC adoption | "What ZEC does" above | [Claims 1 to 8](docs/CLAIMS.md) |
+| Value to BNB Chain | "Try to cheat this fund", on every fund page | [Contract tests](docs/SECURITY.md#what-we-prove) |
 | User experience | The steps above | No account, no BNB, no wallet needed to try |
-| Adoption potential | "Who it's for" | No outside users yet |
+| Adoption potential | "Who it's for" | Demand in public, linked above. No outside users yet |
 
 ## Track requirements
 

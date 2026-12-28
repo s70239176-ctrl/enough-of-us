@@ -45,7 +45,7 @@ const html = `<!doctype html><meta charset="utf-8"><style>
 body{position:relative;width:1200px;height:630px;background:#54102a;color:#fff;font:21px/1.45 P;display:grid;grid-template-columns:546px 1fr;gap:48px;padding:0 52px 0 60px;align-items:center;overflow:hidden}
 body>*{position:relative}
 .brand{display:flex;gap:14px;align-items:center;font:500 29px S;margin-bottom:40px}
-h1{font:400 65px/1.03 S;letter-spacing:-.025em}
+h1{font:400 65px/1.03 S;letter-spacing:-.025em;text-wrap:balance}
 p.lede{color:#ead9df;font-size:24px;margin-top:28px;max-width:500px}
 .sheet{background:#fff;color:#1a1719;padding:11px 11px 0}.body{padding:20px 24px 24px}
 .head{display:flex;gap:18px;align-items:center}.head p{color:#665f63;font-size:18px}h2{font:500 24px S;letter-spacing:-.01em;margin-top:4px;white-space:nowrap}
@@ -57,8 +57,8 @@ td{padding:11px 0;border-bottom:1px solid #dad6d8}tr:last-child td{border-bottom
 .tally{flex:1;display:flex;gap:3px;height:12px;background:linear-gradient(#dad6d8,#dad6d8) 0 100%/100% 2px no-repeat}.tally i{background:#6b1230}
 </style><body>${seal(980, 0.8, 'rgba(255,255,255,.17)', 'position:absolute;left:390px;top:-175px')}<div>
 <div class="brand"><svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.75"><path d="M7 5v22M13 5v22M19 5v22M25 5v22M2 23 30 9"/></svg>Enough of Us</div>
-<h1>Fund a legal defence without joining a donor list.</h1>
-<p class="lede">Contribute from shielded ZEC. Held on BNB Chain for one signed payee, or refunded.</p></div>
+<h1>A fund that can refund you without knowing who you are.</h1>
+<p class="lede">Give from shielded ZEC and stay off the donor list. Refunded if the goal is missed.</p></div>
 <div class="sheet"><svg width="100%" height="18" style="display:block"><defs><pattern id="strip" width="${strip.period}" height="18" patternUnits="userSpaceOnUse" fill="none" stroke="#6b1230" stroke-width=".7">${strip.paths.map((d) => `<path d="${d}"/>`).join('')}</pattern></defs><rect width="100%" height="18" fill="url(#strip)"/></svg>
 <div class="body"><div class="head">${seal(92, 0.6, '#6b1230', 'flex:none')}<div><p>Statement of account, practice fund</p><h2>Tenants’ repair case: legal fund</h2></div></div>
 <table><tr><th>Date<th class="name">Name<th class="n">Amount</tr>${rows.map(([d, a]) => `<tr><td>${d}<td class="name"><i></i><td class="n">${a}</tr>`).join('')}</table>

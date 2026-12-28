@@ -11,7 +11,7 @@ import { Slips } from './pages/Slips';
 import { type Route, useLocation } from './router';
 
 const TITLES: Record<Route['page'], string> = {
-  home: 'Fund a legal defence without a donor list',
+  home: 'A fund that can refund you without knowing who you are',
   pot: 'Fund',
   contribute: 'Contribute',
   slips: 'My return slips',

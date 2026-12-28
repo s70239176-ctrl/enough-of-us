@@ -128,10 +128,10 @@ export function Home() {
         {shown && <Seal address={shown.address} size={1080} line={0.7} className="hero-engraving" />}
         <div className="container">
           <div className="hero-text">
-            <h1>Fund a legal defence without joining a donor list.</h1>
+            <h1>A fund that can refund you without knowing who you are.</h1>
             <p className="lede">
-              Contribute from shielded ZEC. The money is held on BNB Chain for one signed payee. If the goal is missed by
-              the deadline, everyone gets their money back, and the fund never learns who they were.
+              Back a legal defence from shielded ZEC and stay off the donor list. BNB Chain holds the money for one signed
+              payee. If the goal is missed, your share comes back to a fresh shielded address.
             </p>
             <div className="actions">
               {practice ? (
@@ -156,16 +156,28 @@ export function Home() {
       <section className="section" aria-labelledby="problem">
         <div className="container problem">
           <div>
-            <h2 id="problem">Nobody wants to be the first name on the list</h2>
+            <h2 id="problem">People want to give without being listed</h2>
             <p>
-              Twenty tenants want a lawyer. The first name on a public donor list is the first one the landlord reads, so
-              everyone waits for someone else to go first.
+              In 2026 the Tor Project ran a crowdfunding round with 580 donors. To show its totals in public it had to take
+              unshielded ZEC, though ZEC holders had asked to give shielded. Doing both was possible, but needed more
+              engineering than the team had capacity for.
             </p>
+            <blockquote>
+              <p>“It’s clear people want this kind of privacy for donation campaigns.”</p>
+              <footer>
+                The campaign’s organiser on the{' '}
+                <ExternalLink href="https://forum.zcashcommunity.com/t/grant-proposal-using-zcash-in-an-internet-freedom-crowdfunding-campaign/55538/10">
+                  Zcash forum, August 2026
+                </ExternalLink>
+                . We have no connection to the Tor Project.
+              </footer>
+            </blockquote>
             <p>
-              The fear is real before any case begins: a quarter of private renters in England said they hadn’t asked for
-              repairs in case they were evicted.{' '}
-              <ExternalLink href="https://uk.news.yahoo.com/quarter-renters-not-ask-repairs-230100702.html">YouGov for Shelter, 2023</ExternalLink>
+              A legal fund needs it most. Twenty tenants want a lawyer, but the first name on a donor list is the first one
+              the landlord reads. A quarter of private renters in England said they hadn’t even asked for repairs, in case they
+              were evicted (<ExternalLink href="https://uk.news.yahoo.com/quarter-renters-not-ask-repairs-230100702.html">YouGov for Shelter, 2023</ExternalLink>).
             </p>
+            <p>A fund here shows its total to everyone and has no donor list to show.</p>
           </div>
           <DonorListComparison />
         </div>
@@ -181,6 +193,22 @@ export function Home() {
             </p>
           </header>
           <MoneyRoute />
+          <dl className="why-both">
+            <div>
+              <dt>Why ZEC</dt>
+              <dd>
+                Shielded ZEC pays in without showing a wallet, and a refund lands at a fresh address that leads to nothing
+                else. On BNB Chain, every payment shows the wallet it came from.
+              </dd>
+            </div>
+            <div>
+              <dt>Why BNB Chain</dt>
+              <dd>
+                A contract holds the dollars to a payee, a goal and a deadline that nobody can change. Zcash has no contracts
+                that could hold money to a promise.
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 
