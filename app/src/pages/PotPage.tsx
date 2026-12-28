@@ -140,7 +140,10 @@ export function PotPage({ address, cheat = false }: { address: Address; cheat?: 
               <h2 id="practice-title">Practice controls</h2>
               {p.status === 'open' ? (
                 <>
-                  <p>See both endings in seconds. These exist only with practice money.</p>
+                  <p>
+                    See both endings in seconds. These exist only with practice money. To see a payment fail, press Contribute:
+                    the choices are on the payment step.
+                  </p>
                   <div className="actions actions-tight">
                     <button className="button button-small" onClick={() => backend.practice!.fastForwardTo(address)}>
                       Fast-forward past the deadline

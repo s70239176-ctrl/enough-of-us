@@ -21,6 +21,8 @@ Open `http://localhost:5173`.
 | 2 | Back on the fund page, press **Try all 7** under "Try to cheat this fund" | Six cheats refused, each with the contract's own error, and one honest request accepted |
 | 3 | On the home page, press **Release it to the payee** beside the street traders' fund | It pays the one payee who signed. You needed no permission |
 
+**Another minute?** Contribute again, to the night-shift workers' fund, and at the payment step use **Make something go wrong**. You can make the swap fail, close the page after paying, or pay too late. The refund form has one too. Each time, the page tells you where your money is and how to get it.
+
 ![Practice mode's answers to seven requests: six cheats refused, one honest request accepted.](cheat.png)
 
 ## Now ask the real contracts
@@ -43,7 +45,7 @@ Open `http://localhost:5174`. One fund is open, one has met its goal and can be 
 | **Functionality** | Both endings, in the route above | `npm run e2e`; [59 unit and fuzz tests, 5 invariants](SECURITY.md#what-we-prove) | A mainnet run |
 | **Practical ZEC adoption** | Contributing from the shielded pool, and refunds that return to it | [Claims 1 to 8](CLAIMS.md), including live quotes from the swap service | A real ZEC payment |
 | **Value to BNB Chain** | "Try to cheat this fund": a promise only a contract can keep | [Claims 9 to 21](CLAIMS.md) | Money held on mainnet |
-| **User experience** | No account, no BNB and no wallet to try it. Contributors need only a Zcash wallet | Clicked through at four screen sizes, from phone to desktop | A timed run by someone outside the project |
+| **User experience** | No account, no BNB and no wallet to try it. Contributors need only a Zcash wallet | Every failure in "Make something go wrong" ends with the money accounted for. Clicked through at four screen sizes | A timed run by someone outside the project |
 | **Adoption potential** | People who hold ZEC [asked to give shielded](https://forum.zcashcommunity.com/t/grant-proposal-using-zcash-in-an-internet-freedom-crowdfunding-campaign/55538/10) to a round with 580 donors, which couldn't offer it | The organiser's own post. We have no connection to the Tor Project | Outside users |
 
 ## What each chain does

@@ -78,6 +78,24 @@ describe('SlipStore', () => {
     expect(store.list()).toEqual([]);
   });
 
+  it('keeps the quote of a swap that a later try replaced', () => {
+    const store = new SlipStore(new MemoryStorage());
+    const slip = make();
+    const address = slipAddress(slip);
+    const quote = (depositAddress: string) => ({
+      depositAddress, amountIn: '1', amountInFormatted: '1', amountOut: '1', amountOutFormatted: '1', deadline: '', timeEstimate: 5,
+      correlationId: `id-${depositAddress}`, signature: 's', refundTo: 'r', recipient: 'p',
+    });
+    store.save({ slip, backedUp: true });
+    store.startSwap(address, 'forward', quote('first'));
+    expect(store.get(address)?.earlier).toBeUndefined();
+    store.startSwap(address, 'forward', quote('second'));
+    store.startSwap(address, 'refund', { ...quote('third'), expiry: 1 });
+    const record = store.get(address)!;
+    expect(record).toMatchObject({ backedUp: true, forward: { depositAddress: 'second' }, refund: { depositAddress: 'third' } });
+    expect(record.earlier?.map((q) => q.correlationId)).toEqual(['id-first']);
+  });
+
   it('ignores corrupt storage instead of crashing the page', () => {
     const storage = new MemoryStorage();
     storage.setItem('enough-of-us.slips.v1', '{not json');

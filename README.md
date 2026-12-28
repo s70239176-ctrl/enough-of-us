@@ -24,7 +24,7 @@ npm run dev
 
 1. Open `http://localhost:5173` and press **Try it with practice money**. You'll see a tenants' legal fund at $35 of $60, and its statement of account with a blank Name column.
 2. Press **Contribute**, pick an amount, and use the sample address. You'll see your return slip: the only claim to your money, held by you.
-3. Save the slip and pay. Seconds later your contribution is counted. (A real swap takes about 8 minutes.)
+3. Save the slip and pay. Seconds later your contribution is counted. (A real swap takes about 8 minutes.) Or press a button under **Make something go wrong** and get your money back.
 4. Back on the fund page, press **Fast-forward past the deadline**, then open **My slips** and take your money back.
 5. On any fund page, press **Try all 7** under "Try to cheat this fund" and see what the contract's rules refuse.
 

@@ -28,6 +28,12 @@ Each was found before anyone else used the site, and none involved real money.
 | 22 Dec 2026 | The relayer blamed the fund when its own network connection had failed | It says the relayer couldn't send it, and that the money is safe |
 | 22 Dec 2026 | A fund that had paid out showed its deadline as the closing date | It shows the payout date |
 | 22 Dec 2026 | A used slip still claimed to be worth a refund | It says it's used up, and how |
+| 28 Dec 2026 | After a failed payment, the page still said "keep this page open" and offered no way to try again | It says where the ZEC went, and **Try again** uses the same slip |
+| 28 Dec 2026 | **My slips** didn't refresh while money was moving, so a page reopened after a crash looked stuck | It follows the payment by itself |
+| 28 Dec 2026 | If the page closed after a refund was signed but before it was sent, the slip said "Refund sent" | It believes the contract: money still in the fund is still yours to take |
+| 28 Dec 2026 | Trying again threw away the failed swap's quote, which is what a dispute would need | Every quote is kept with its slip |
+
+The last four turned up while building "Make something go wrong", which is the reason to build such a thing.
 
 A rule that came out of the same habit: "Try to cheat this fund" accepts only an error the contract itself names as a refusal. Network endpoints fail in ways that look like one, and showing those as proof would be false.
 
@@ -37,4 +43,4 @@ A rule that came out of the same habit: "Try to cheat this fund" accepts only an
 |---|---|
 | 22 Dec 2026 | Idea chosen. Contracts, site, relayer and practice mode built. Both endings pass on a private copy of BNB Chain. Costs measured from live quotes. The design was redrawn twice |
 | 27 Dec 2026 | First commits. The swap service refuses a hidden swap without a partner key |
-| 28 Dec 2026 | Repository made public. "Try to cheat this fund" and "Release a payout yourself" added. The pitch now leads with the refund |
+| 28 Dec 2026 | Repository made public. "Try to cheat this fund" and "Release a payout yourself" added. The pitch now leads with the refund. "Make something go wrong" added, and four bugs it exposed fixed |

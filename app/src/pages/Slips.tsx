@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Address, Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import type { SwapQuote } from '../backend/types';
+import { BreakIt } from '../BreakIt';
 import { Link, Notice, SlipDocument, Spinner, StatusLabel, Timeline, TxLink, ZcashAddressField } from '../components';
 import { slipStore, storageIsPersistent } from '../config';
 import { friendlyError, useApp, useAsync, useBackendVersion, useInterval } from '../hooks';
@@ -10,12 +11,21 @@ import { refundTypedData } from '../lib/eip712';
 import { formatUsd } from '../lib/format';
 import { describeSwapStatus, isFinalStatus, type SwapStatus } from '../lib/oneclick';
 import { SlipError, type SlipRecord, decodeSlip, slipAddress } from '../lib/slip';
+import { slipState } from '../lib/slipState';
 import { SAMPLE_SHIELDED_ADDRESSES } from '../lib/sampleAddresses';
 import { type AddressCheck, checkReceiveAddress } from '../lib/zcash';
 
 const REFUND_EVENTS = ['The fund pays out your slip', 'NEAR Intents swaps it back to ZEC', 'It arrives at your shielded address'];
 
-function RefundFlow({ record, amount, onDone, onRetry }: { record: SlipRecord; amount: bigint; onDone: () => void; onRetry: () => void }) {
+interface RefundFlowProps {
+  record: SlipRecord;
+  amount: bigint;
+  /** Money moved: the fund paid out, or the swap that followed has ended. */
+  onMoved: () => void;
+  onRetry: () => void;
+}
+
+function RefundFlow({ record, amount, onMoved, onRetry }: RefundFlowProps) {
   const { backend } = useApp();
   const slip = record.slip;
   const address = slipAddress(slip);
@@ -35,6 +45,7 @@ function RefundFlow({ record, amount, onDone, onRetry }: { record: SlipRecord; a
         const progress = await backend.swapStatus(sent.quote.depositAddress);
         setStatus(progress.status);
         slipStore.update(address, (r) => ({ ...r, refund: r.refund && { ...r.refund, status: progress.status } }));
+        if (isFinalStatus(progress.status)) onMoved();
       } catch (e) {
         setError(friendlyError(e));
       }
@@ -45,11 +56,12 @@ function RefundFlow({ record, amount, onDone, onRetry }: { record: SlipRecord; a
 
   const ok = check && (check.level === 'ok' || (check.level === 'warn' && acceptWarn));
 
-  async function send() {
+  async function send(breakSwap = false) {
     setError(null);
     try {
       setBusy('Getting a price for the swap back to ZEC…');
       const quote = await backend.quoteRefund({ pot: slip.pot, slip: address, amount, recipient: recipient.trim() });
+      if (breakSwap) backend.practice?.failSwap(quote.depositAddress);
       const position = await backend.position(slip.pot, address);
       const quoteDeadline = Math.floor(new Date(quote.deadline).getTime() / 1000) - 600;
       const expiry = BigInt(Math.min(backend.now() + REFUND_SIGNATURE_TTL_SECONDS, backend.mode === 'practice' ? Infinity : quoteDeadline));
@@ -59,16 +71,13 @@ function RefundFlow({ record, amount, onDone, onRetry }: { record: SlipRecord; a
       const signature = await privateKeyToAccount(slip.key).signTypedData(
         refundTypedData({ slip: address, to, amount, nonce: position.nonce, expiry }, slip.pot, slip.chainId),
       );
-      slipStore.update(address, (r) => ({
-        ...r,
-        refund: { ...quote, amountIn: quote.amountIn.toString(), amountOut: quote.amountOut.toString(), expiry: Number(expiry) },
-      }));
+      slipStore.startSwap(address, 'refund', { ...quote, amountIn: quote.amountIn.toString(), amountOut: quote.amountOut.toString(), expiry: Number(expiry) });
 
       setBusy('Sending the refund…');
       const hash = await backend.submitRefund({ pot: slip.pot, slip: address, to, amount, expiry, signature, depositAddress: quote.depositAddress });
       slipStore.update(address, (r) => ({ ...r, refund: r.refund && { ...r.refund, ...(hash ? { txHash: hash } : {}) } }));
       setSent({ quote, hash });
-      onDone();
+      onMoved();
     } catch (e) {
       setError(friendlyError(e));
     } finally {
@@ -89,10 +98,12 @@ function RefundFlow({ record, amount, onDone, onRetry }: { record: SlipRecord; a
           </>
         ) : status && isFinalStatus(status) ? (
           <Notice tone="warn">
-            {describeSwapStatus(status, 'out')}{' '}
-            <button type="button" className="button button-small" onClick={onRetry}>
-              Try again
-            </button>
+            {describeSwapStatus(status, 'out')}
+            <div className="actions actions-tight">
+              <button type="button" className="button button-small button-primary" onClick={onRetry}>
+                Try again
+              </button>
+            </div>
           </Notice>
         ) : (
           <>
@@ -158,6 +169,20 @@ function RefundFlow({ record, amount, onDone, onRetry }: { record: SlipRecord; a
         </button>
       </div>
       {error && <Notice tone="error">{error}</Notice>}
+      {backend.practice && (
+        <BreakIt
+          heading="h3"
+          intro="A refund can hit trouble too."
+          disabled={!ok || busy !== null}
+          ways={[
+            {
+              label: 'Send, and the swap fails',
+              outcome: 'The dollars go back to your slip, and you send the refund again.',
+              run: () => void send(true),
+            },
+          ]}
+        />
+      )}
     </div>
   );
 }
@@ -193,7 +218,14 @@ function SlipCard({ record: initial, onForget }: { record: SlipRecord; onForget:
       record.forward && !record.refund && position.credited + position.late + waiting < DUST
         ? await backend.swapStatus(record.forward.depositAddress).catch(() => null)
         : null;
-    return { record, pot: summary, position, waiting, refundStatus, inbound };
+    const state = slipState({
+      fund: summary.status,
+      position,
+      waiting,
+      ...(record.forward && inbound ? { inbound: { status: inbound.status, expired: Date.parse(record.forward.deadline) < Date.now() } } : {}),
+      ...(record.refund ? { refund: { status: refundStatus } } : {}),
+    });
+    return { record, pot: summary, position, state };
   }, [backend, address, version, tick]);
 
   async function sweepNow() {
@@ -209,41 +241,22 @@ function SlipCard({ record: initial, onForget }: { record: SlipRecord; onForget:
     }
   }
 
-  const d = data.data;
-  let summary = 'Checking…';
-  if (d) {
-    const { position, waiting } = d;
-    if (waiting >= DUST) {
-      if (d.record.refund) summary = `${formatUsd(waiting)} came back from the swap service. Move it into the fund, then try the refund again.`;
-      else if (d.pot.status === 'open') summary = `${formatUsd(waiting)} has arrived and is ready to go into the fund.`;
-      else summary = `${formatUsd(waiting)} arrived too late to count. Move it into the fund, then you can take it back.`;
-    } else if (d.record.refund) {
-      if (d.refundStatus === 'SUCCESS') summary = 'Refunded to your shielded address.';
-      else if (d.refundStatus && isFinalStatus(d.refundStatus)) {
-        summary =
-          position.refundable >= DUST
-            ? `The last refund didn’t go through. ${formatUsd(position.refundable)} is yours to take back.`
-            : describeSwapStatus(d.refundStatus, 'out');
-      }
-      else summary = 'Refund sent. Waiting for the swap back to ZEC.';
-    } else if (position.refundable >= DUST) summary = `${formatUsd(position.refundable)} is yours to take back.`;
-    else if (position.credited >= DUST && d.pot.status === 'released') summary = `${formatUsd(position.credited)} went to the payee. The goal was met.`;
-    else if (position.credited >= DUST) summary = `${formatUsd(position.credited)} counted toward the goal.`;
-    else if (d.inbound) summary = describeSwapStatus(d.inbound.status, 'in');
-    else summary = 'No payment has arrived for this slip yet.';
+  /** A failed swap leaves the money beside the fund. Puts it back in, ready to be refunded again. */
+  async function returnToFund() {
+    const arrived = await backend.waiting(pot, address).catch(() => 0n);
+    if (arrived >= DUST) await sweepNow();
   }
 
-  let spent: 'refunded' | 'paid' | undefined;
-  if (d && d.waiting < DUST && d.position.refundable < DUST) {
-    if (d.refundStatus === 'SUCCESS') spent = 'refunded';
-    else if (d.pot.status === 'released' && d.position.credited >= DUST) spent = 'paid';
-  }
+  const d = data.data;
+  const state = d?.state;
+  // Money on the move finishes by itself, so a page reopened halfway through catches up without being asked.
+  useInterval(() => setTick((t) => t + 1), backend.mode === 'practice' ? 1000 : 15_000, state?.next === 'wait' && refundAmount === null);
 
   return (
     <li>
       <SlipDocument
         slip={initial.slip}
-        spent={spent}
+        spent={state?.spent}
         heading={<h2 className="slip-title">Return slip</h2>}
         fund={
           <>
@@ -253,18 +266,18 @@ function SlipCard({ record: initial, onForget }: { record: SlipRecord; onForget:
         }
       >
         {data.error && !d && <Notice tone="error">Couldn’t check this slip. {friendlyError(data.error)}</Notice>}
-        {!refundSent && !spent && (
+        {!refundSent && !state?.spent && (
           <p className="slip-state" aria-live="polite">
-            {summary}
+            {state?.text ?? 'Checking…'}
           </p>
         )}
         <div className="actions actions-tight">
-          {d && d.waiting >= DUST && (
+          {state?.next === 'sweep' && !refundSent && (
             <button className="button button-small button-primary" onClick={() => void sweepNow()} disabled={action !== null}>
               {action ? <Spinner label={action} /> : 'Move it into the fund'}
             </button>
           )}
-          {d && d.waiting < DUST && d.position.refundable >= DUST && refundAmount === null && (
+          {d && state?.next === 'refund' && refundAmount === null && (
             <button className="button button-small button-primary" onClick={() => setRefundAmount(d.position.refundable)}>
               Get my money back
             </button>
@@ -285,7 +298,7 @@ function SlipCard({ record: initial, onForget }: { record: SlipRecord; onForget:
           <RefundFlow
             record={d.record}
             amount={refundAmount}
-            onDone={() => {
+            onMoved={() => {
               setRefundSent(true);
               setTick((t) => t + 1);
             }}
@@ -293,6 +306,7 @@ function SlipCard({ record: initial, onForget }: { record: SlipRecord; onForget:
               setRefundAmount(null);
               setRefundSent(false);
               setTick((t) => t + 1);
+              void returnToFund();
             }}
           />
         )}

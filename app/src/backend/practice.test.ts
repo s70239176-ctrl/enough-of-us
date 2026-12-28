@@ -101,6 +101,84 @@ describe('practice backend: both golden paths, as the pages drive them', () => {
     expect((await backend.pot(pot)).title).toBe('My practice pot');
   });
 
+  /** Signs and sends a refund of everything the slip is owed, as the My slips page does. */
+  async function takeBack(backend: ReturnType<typeof createPracticeBackend>, slip: ReturnType<typeof newSlip>, breakSwap = false) {
+    const address = slipAddress(slip);
+    const { refundable: amount, nonce } = await backend.position(slip.pot, address);
+    const quote = await backend.quoteRefund({ pot: slip.pot, slip: address, amount, recipient: ZADDR });
+    if (breakSwap) backend.practice.failSwap(quote.depositAddress);
+    const to = quote.depositAddress as `0x${string}`;
+    const expiry = BigInt(backend.now() + 1800);
+    const signature = await privateKeyToAccount(slip.key).signTypedData(refundTypedData({ slip: address, to, amount, nonce, expiry }, slip.pot, PRACTICE_CHAIN_ID));
+    await backend.submitRefund({ pot: slip.pot, slip: address, to, amount, expiry, signature, depositAddress: to });
+    vi.advanceTimersByTime(6000);
+    return { amount, status: (await backend.swapStatus(to)).status };
+  }
+
+  it('a failed payment never reaches the fund, and the same slip can pay again', async () => {
+    const backend = createPracticeBackend(new MemoryStorage() as unknown as Storage);
+    const slip = newSlip({ chainId: PRACTICE_CHAIN_ID, pot: PRACTICE_OPEN_FUND, tierUsd: 5, now: backend.now() });
+    const address = slipAddress(slip);
+    const pay = async (fails: boolean) => {
+      const quote = await backend.quoteContribution({ pot: slip.pot, slip: address, tierUsd: 5, refundTo: ZADDR });
+      if (fails) backend.practice.failSwap(quote.depositAddress);
+      await backend.simulatePayment!(quote.depositAddress);
+      expect(() => backend.practice.failSwap(quote.depositAddress)).toThrow(/already started/);
+      vi.advanceTimersByTime(6000);
+      return (await backend.swapStatus(quote.depositAddress)).status;
+    };
+    expect(await pay(true)).toBe('REFUNDED');
+    expect(await backend.waiting(slip.pot, address)).toBe(0n);
+    await expect(backend.sweep(slip.pot, address)).rejects.toThrow(/Nothing has arrived/);
+    expect((await backend.pot(slip.pot)).raised).toBe(35n * USDT);
+
+    expect(await pay(false)).toBe('SUCCESS');
+    await backend.sweep(slip.pot, address);
+    expect((await backend.pot(slip.pot)).raised).toBe(40n * USDT);
+  });
+
+  it('a payment survives the page closing: a reopened page finishes it from what the browser saved', async () => {
+    const storage = new MemoryStorage() as unknown as Storage;
+    const closed = createPracticeBackend(storage);
+    const slip = newSlip({ chainId: PRACTICE_CHAIN_ID, pot: PRACTICE_OPEN_FUND, tierUsd: 10, now: closed.now() });
+    const quote = await closed.quoteContribution({ pot: slip.pot, slip: slipAddress(slip), tierUsd: 10, refundTo: ZADDR });
+    await closed.simulatePayment!(quote.depositAddress);
+
+    const reopened = createPracticeBackend(storage);
+    expect((await reopened.swapStatus(quote.depositAddress)).status).toBe('KNOWN_DEPOSIT_TX');
+    vi.advanceTimersByTime(6000);
+    expect(await reopened.waiting(slip.pot, slipAddress(slip))).toBe(10n * USDT);
+    await reopened.sweep(slip.pot, slipAddress(slip));
+    expect((await reopened.pot(slip.pot)).raised).toBe(45n * USDT);
+  });
+
+  it('a payment that lands after the deadline can’t count, and goes back', async () => {
+    const backend = createPracticeBackend(new MemoryStorage() as unknown as Storage);
+    const slip = newSlip({ chainId: PRACTICE_CHAIN_ID, pot: PRACTICE_OPEN_FUND, tierUsd: 5, now: backend.now() });
+    const quote = await backend.quoteContribution({ pot: slip.pot, slip: slipAddress(slip), tierUsd: 5, refundTo: ZADDR });
+    await backend.simulatePayment!(quote.depositAddress);
+    backend.practice.fastForwardTo(slip.pot);
+    vi.advanceTimersByTime(6000);
+    await backend.swapStatus(quote.depositAddress);
+    await backend.sweep(slip.pot, slipAddress(slip));
+    expect(await backend.pot(slip.pot)).toMatchObject({ raised: 35n * USDT, lateOutstanding: 5n * USDT });
+    expect(await takeBack(backend, slip)).toEqual({ amount: 5n * USDT, status: 'SUCCESS' });
+  });
+
+  it('a failed refund returns to the slip, and the next one goes through', async () => {
+    const backend = createPracticeBackend(new MemoryStorage() as unknown as Storage);
+    const slip = await contribute(backend, PRACTICE_OPEN_FUND, 5);
+    const address = slipAddress(slip);
+    backend.practice.fastForwardTo(slip.pot);
+    expect(await takeBack(backend, slip, true)).toEqual({ amount: 5n * USDT, status: 'REFUNDED' });
+    expect((await backend.position(slip.pot, address)).refundable).toBe(0n);
+    expect(await backend.waiting(slip.pot, address)).toBe(5n * USDT);
+    await backend.sweep(slip.pot, address);
+    expect(await takeBack(backend, slip)).toEqual({ amount: 5n * USDT, status: 'SUCCESS' });
+    expect(await backend.waiting(slip.pot, address)).toBe(0n);
+    expect((await backend.pot(slip.pot)).lateOutstanding).toBe(0n);
+  });
+
   it('keeps its state across reloads and resets cleanly', async () => {
     const storage = new MemoryStorage() as unknown as Storage;
     const first = createPracticeBackend(storage);

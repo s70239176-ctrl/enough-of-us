@@ -7,7 +7,7 @@ import { type Address, type Hex, getAddress, keccak256, recoverTypedDataAddress,
 import { generatePrivateKey, privateKeyToAccount, privateKeyToAddress } from 'viem/accounts';
 import { TIERS_USD, USDT_DECIMALS, ZEC_DECIMALS } from '../lib/constants';
 import { createPotTypedData, forwarderOf, predictPot, type PotParams } from '../lib/eip712';
-import type { SwapStatus } from '../lib/oneclick';
+import { type SwapStatus, isFinalStatus } from '../lib/oneclick';
 import { formatZec } from '../lib/zcashWallet';
 import {
   type SimPot,
@@ -51,6 +51,8 @@ interface PracticeSwap {
   recipient: string;
   /** Real milliseconds; swaps move on real time even when practice time is fast-forwarded. */
   paidAtMs?: number;
+  /** The visitor asked for this one to go wrong. */
+  fails?: boolean;
   settled: boolean;
 }
 
@@ -117,7 +119,7 @@ function swapStatusAt(swap: PracticeSwap, nowMs: number): SwapStatus {
   const elapsed = nowMs - swap.paidAtMs;
   if (elapsed < 1500) return 'KNOWN_DEPOSIT_TX';
   if (elapsed < 5000) return 'PROCESSING';
-  return 'SUCCESS';
+  return swap.fails ? 'REFUNDED' : 'SUCCESS';
 }
 
 export interface PracticeBackend extends Backend {
@@ -166,14 +168,19 @@ export function createPracticeBackend(storage: Storage | null = globalThis.local
     commit({ ...state, ...extra, pots: state.pots.map((p) => (p.address === pot.address ? pot : p)) });
   }
 
-  /** Settles any simulated swap that has finished: delivers its USDT, exactly as 1Click would. */
+  /**
+   * Settles any simulated swap that has finished, exactly as 1Click would. USDT reaches the slip's forwarder from a
+   * contribution that worked or a refund that didn't. In the other two cases it's ZEC that moves, which isn't tracked here.
+   */
   function settle(depositAddress: string): PracticeSwap {
     const swap = state.swaps[depositAddress];
     if (!swap) throw new Error('Unknown practice payment.');
-    if (!swap.settled && swapStatusAt(swap, Date.now()) === 'SUCCESS') {
+    const status = swapStatusAt(swap, Date.now());
+    if (!swap.settled && isFinalStatus(status)) {
       const settled = { ...swap, settled: true };
       const swaps = { ...state.swaps, [depositAddress]: settled };
-      if (swap.direction === 'in') putPot(deliver(getPot(swap.pot), swap.slip, swap.amountOut), { swaps });
+      const usdt = swap.direction === 'in' ? (status === 'SUCCESS' ? swap.amountOut : 0n) : status === 'REFUNDED' ? swap.amountIn : 0n;
+      if (usdt > 0n) putPot(deliver(getPot(swap.pot), swap.slip, usdt), { swaps });
       else commit({ ...state, swaps });
       return settled;
     }
@@ -375,6 +382,12 @@ export function createPracticeBackend(storage: Storage | null = globalThis.local
           p = sweep(deliver(p, slip, 10n * USDT), slip, t).pot;
         }
         putPot(p);
+      },
+      failSwap(depositAddress) {
+        const swap = state.swaps[depositAddress];
+        if (!swap) throw new Error('Unknown practice payment.');
+        if (swap.paidAtMs !== undefined) throw new Error('That practice swap has already started.');
+        commit({ ...state, swaps: { ...state.swaps, [depositAddress]: { ...swap, fails: true } } });
       },
       reset() {
         commit(seed(Math.floor(Date.now() / 1000)));

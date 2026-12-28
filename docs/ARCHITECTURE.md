@@ -65,7 +65,7 @@ flowchart LR
 
 **The browser talks to 1Click directly.** 1Click allows any origin, so no server of ours is ever sent a Zcash address. We also leave out its optional `referral` tag, which would label every one of our swaps in the public explorer.
 
-**Practice mode runs the contract's rules, not a slideshow.** It follows the same state machine and checks the same EIP-712 signatures, and its tests repeat the Solidity scenarios.
+**Practice mode runs the contract's rules, not a slideshow.** It follows the same state machine and checks the same EIP-712 signatures, and its tests repeat the Solidity scenarios. "Make something go wrong" breaks only the simulated swap: what follows runs on the screens and rules a live failure would use.
 
 **TypeScript and Solidity can't drift apart.** Digests and addresses computed in TypeScript are compared with values pinned in `test_vectors`, and the ABIs are generated from the compiler's output.
 

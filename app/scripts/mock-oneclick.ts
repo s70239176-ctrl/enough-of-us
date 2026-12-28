@@ -81,7 +81,10 @@ export async function startMockOneClick(chain: MockChain, port: number) {
     if (swap.direction !== 'out' || swap.status !== 'PENDING_DEPOSIT') return;
     const needed = BigInt(swap.response.quote.amountIn);
     if ((await chain.usdtBalance(getAddress(address))) < needed) return;
+    // Two status checks can get here together. Only the first may settle the swap.
+    if ((swap.status as SwapStatus) !== 'PENDING_DEPOSIT') return;
     if (swap.failNext) {
+      swap.status = 'PROCESSING';
       swap.delivery = await chain.deliverUsdt(getAddress(swap.response.quoteRequest.refundTo), needed);
       swap.status = 'REFUNDED';
     } else {

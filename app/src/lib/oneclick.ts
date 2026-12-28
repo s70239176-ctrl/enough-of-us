@@ -231,16 +231,20 @@ export function describeSwapStatus(status: SwapStatus, direction: 'in' | 'out'):
     case 'KNOWN_DEPOSIT_TX':
       return 'Payment seen. Waiting for it to confirm.';
     case 'INCOMPLETE_DEPOSIT':
-      return 'Less arrived than the quote needs. It will be returned to your refund address after the deadline.';
+      return direction === 'in'
+        ? 'Less arrived than the price needs. It will be sent back to your return address after the deadline.'
+        : 'Less arrived than the price needs. It will go back to your slip after the deadline.';
     case 'PROCESSING':
       return direction === 'in' ? 'Swapping your ZEC for USDT on BNB Chain.' : 'Swapping USDT back to ZEC.';
     case 'SUCCESS':
       return direction === 'in' ? 'Arrived on BNB Chain.' : 'Sent to your shielded address.';
     case 'REFUNDED':
       return direction === 'in'
-        ? 'The swap could not complete, so your ZEC was returned to your refund address.'
+        ? 'The swap could not complete, so your ZEC went back to your return address.'
         : 'The swap could not complete, so the USDT went back to your slip. You can try the refund again.';
     case 'FAILED':
-      return 'The swap failed. Your funds go back to the refund address; try again or keep your slip.';
+      return direction === 'in'
+        ? 'The swap failed. Your ZEC should go back to your return address. Check that it arrives before you try again.'
+        : 'The swap failed. The USDT should go back to your slip. Check again in a few minutes.';
   }
 }

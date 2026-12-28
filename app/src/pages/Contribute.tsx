@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Address, Hex } from 'viem';
 import type { SwapQuote } from '../backend/types';
+import { BreakIt } from '../BreakIt';
 import { CopyButton, ExternalLink, Ledger, Link, Loading, Notice, QrCode, SlipDocument, SlipSecret, Spinner, StepHead, Tally, Timeline, TxLink, ZcashAddressField } from '../components';
 import { slipStore, storageIsPersistent } from '../config';
 import { Seal, Strip } from '../engraving';
@@ -12,11 +13,15 @@ import { type LedgerLine, contributionWindow } from '../lib/pot';
 import { type Slip, encodeSlip, newSlip, slipAddress, slipFile } from '../lib/slip';
 import { type AddressCheck, checkReceiveAddress } from '../lib/zcash';
 import { SAMPLE_SHIELDED_ADDRESSES } from '../lib/sampleAddresses';
+import { href } from '../router';
 import { type NoirWallet, type ShieldedAccount, createNoirWallet, paymentRequestUri } from '../lib/zcashWallet';
 
 const STEPS = ['Amount', 'Return address', 'Return slip', 'Payment', 'Receipt'] as const;
 const TITLES = ['Choose an amount', 'Give a return address', 'Save your return slip', 'Pay from shielded ZEC', 'Payment on its way'];
 const PAYMENT_EVENTS = ['Your ZEC payment is seen', 'NEAR Intents swaps it to USDT on BNB Chain', 'The fund counts it'];
+
+/** What a practice visitor can break as they pay. */
+type Breakage = 'swap' | 'page' | 'late';
 
 /** Which of PAYMENT_EVENTS is happening now. */
 function paymentStage(status: SwapStatus | null): number {
@@ -202,6 +207,7 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
   }, [step, savedSlip]);
 
   const slipAddr = slip ? slipAddress(slip) : null;
+  const paymentFailed = swapStatus !== null && swapStatus !== 'SUCCESS' && isFinalStatus(swapStatus);
 
   // Track the swap, then sweep it into the pot as soon as it lands.
   useInterval(
@@ -230,7 +236,7 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
       }
     },
     backend.mode === 'practice' ? 1000 : 5000,
-    step === 4 && !counted && quote !== null,
+    step === 4 && !counted && quote !== null && !paymentFailed,
   );
 
   if (pot.loading && !pot.data) return <Loading label="Reading the fund…" />;
@@ -239,7 +245,7 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
   const window_ = contributionWindow(p, now);
   const tooLate = counted?.mine?.kind === 'late';
 
-  if (!window_.open && step < 3) {
+  if (!window_.open && (step < 3 || (step === 3 && !quote && !busy))) {
     return (
       <>
         <h1>{p.title}</h1>
@@ -259,7 +265,7 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
     try {
       const q = await backend.quoteContribution({ pot: potAddress, slip: slipAddress(forSlip), tierUsd: tier!, refundTo });
       setQuote(q);
-      slipStore.update(slipAddress(forSlip), (r) => ({ ...r, forward: { ...q, amountIn: q.amountIn.toString(), amountOut: q.amountOut.toString() } }));
+      slipStore.startSwap(slipAddress(forSlip), 'forward', { ...q, amountIn: q.amountIn.toString(), amountOut: q.amountOut.toString() });
     } catch (e) {
       setError(friendlyError(e));
     } finally {
@@ -290,11 +296,28 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
     }
   }
 
-  async function paySimulated() {
+  /** Pays again with the same slip, at a new price. Nothing from the failed try reached the fund. */
+  async function tryAgain() {
+    setQuote(null);
+    setSwapStatus(null);
+    setStep(3);
+    if (slip && window_.open) await getQuote(slip);
+  }
+
+  async function paySimulated(breakage?: Breakage) {
     if (!quote || !backend.simulatePayment) return;
+    setError(null);
     setBusy('Paying…');
     try {
+      if (breakage === 'swap') backend.practice?.failSwap(quote.depositAddress);
       await backend.simulatePayment(quote.depositAddress);
+      if (breakage === 'late') backend.practice?.fastForwardTo(potAddress);
+      if (breakage === 'page') {
+        // A real reload, so nothing this page knew survives: only what the browser had already saved.
+        window.location.hash = href({ page: 'slips' }, true);
+        window.location.reload();
+        return;
+      }
       setStep(4);
     } catch (e) {
       setError(friendlyError(e));
@@ -310,6 +333,9 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
   }
 
   const addressOk = addressCheck && (addressCheck.level === 'ok' || (addressCheck.level === 'warn' && acceptWarn));
+  let title: string = TITLES[step]!;
+  if (counted) title = tooLate ? 'Your payment arrived after the deadline' : 'Your contribution is counted';
+  else if (step === 4 && paymentFailed) title = 'Your payment didn’t go through';
   const minutesLeft = quote ? Math.max(0, Math.floor((new Date(quote.deadline).getTime() - Date.now()) / 60_000)) : 0;
 
   return (
@@ -317,7 +343,7 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
       <p className="crumb">
         <Link to={{ page: 'pot', pot: potAddress }}>Back to {p.title}</Link>
       </p>
-      <StepHead step={step} steps={STEPS} title={counted ? (tooLate ? 'Your payment arrived after the deadline' : 'Your contribution is counted') : TITLES[step]!} headingRef={heading} />
+      <StepHead step={step === 4 && paymentFailed ? 3 : step} steps={STEPS} title={title} headingRef={heading} />
 
       <div className="with-panel">
         <div className="main-column">
@@ -498,6 +524,35 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
                         )}
                       </div>
                     )}
+                    {backend.practice && (
+                      <BreakIt
+                        heading="h2"
+                        intro="Payments sometimes fail. Pick a failure and see where your money ends up."
+                        disabled={busy !== null}
+                        ways={[
+                          {
+                            label: 'Pay, and the swap fails',
+                            outcome: 'Your ZEC goes back to your return address, and you can try again with the same slip.',
+                            run: () => void paySimulated('swap'),
+                          },
+                          // Without lasting storage a reload would lose the practice fund itself, which proves nothing.
+                          ...(storageIsPersistent
+                            ? [
+                                {
+                                  label: 'Pay, then close the page',
+                                  outcome: 'The site really reloads, so only what your browser saved is left. Finish from My slips.',
+                                  run: () => void paySimulated('page'),
+                                },
+                              ]
+                            : []),
+                          {
+                            label: 'Pay, but too late',
+                            outcome: 'The deadline passes before the money lands. It can’t count, so you take it back.',
+                            run: () => void paySimulated('late'),
+                          },
+                        ]}
+                      />
+                    )}
                     {backend.paymentMethods.includes('qr') && (
                       <details className="pay-other" open={!noirInstalled.data}>
                         <summary>{noirInstalled.data ? 'Or pay from any Zcash wallet' : 'Pay from any Zcash wallet'}</summary>
@@ -540,18 +595,27 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
 
             {step === 4 && quote && (
               <div aria-live="polite">
-                {!counted && (
+                {!counted && paymentFailed && (
                   <>
-                    {swapStatus && isFinalStatus(swapStatus) && swapStatus !== 'SUCCESS' ? (
-                      <Notice tone="warn" title="The payment didn’t go through">
-                        {describeSwapStatus(swapStatus, 'in')}
-                      </Notice>
-                    ) : (
-                      <>
-                        <Spinner label={swapStatus ? describeSwapStatus(swapStatus, 'in') : 'Checking the swap…'} />
-                        <Timeline events={PAYMENT_EVENTS} at={paymentStage(swapStatus)} />
-                      </>
-                    )}
+                    <Notice tone="warn">{describeSwapStatus(swapStatus, 'in')}</Notice>
+                    <p>
+                      Nothing reached the fund, and your return slip hasn’t been used. You can pay again with the same slip, at
+                      a new price.
+                    </p>
+                    <div className="actions">
+                      <button className="button button-primary" onClick={() => void tryAgain()}>
+                        Try again
+                      </button>
+                      <Link to={{ page: 'pot', pot: potAddress }} className="button">
+                        Back to the fund
+                      </Link>
+                    </div>
+                  </>
+                )}
+                {!counted && !paymentFailed && (
+                  <>
+                    <Spinner label={swapStatus ? describeSwapStatus(swapStatus, 'in') : 'Checking the swap…'} />
+                    <Timeline events={PAYMENT_EVENTS} at={paymentStage(swapStatus)} />
                     <p className="hint">
                       This usually takes {formatDuration(quote.timeEstimate)}. Keep this page open and it finishes by itself. If
                       you close it, open <Link to={{ page: 'slips' }}>My slips</Link> before the fund’s deadline to finish: money

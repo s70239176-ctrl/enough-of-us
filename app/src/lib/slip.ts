@@ -147,6 +147,8 @@ export interface SlipRecord {
   forward?: StoredQuote & { zcashTxid?: string; status?: SwapStatus };
   /** The latest refund attempt. */
   refund?: StoredQuote & { expiry: number; txHash?: Hex; status?: SwapStatus };
+  /** Swaps a later try replaced. A failed one is exactly the one a dispute would be about. */
+  earlier?: StoredQuote[];
   /** Swept into the pot (transaction hash). */
   sweptTx?: Hex;
 }
@@ -196,6 +198,14 @@ export class SlipStore {
     const next = change(current);
     this.save(next);
     return next;
+  }
+
+  /** Saves the quote for a new swap, in or out, and keeps the one it replaces. */
+  startSwap<D extends 'forward' | 'refund'>(address: Address, direction: D, swap: NonNullable<SlipRecord[D]>): SlipRecord {
+    return this.update(address, (r) => {
+      const replaced = r[direction];
+      return { ...r, ...(replaced ? { earlier: [...(r.earlier ?? []), replaced] } : {}), [direction]: swap };
+    });
   }
 
   forget(address: Address): void {

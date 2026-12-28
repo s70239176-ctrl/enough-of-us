@@ -48,6 +48,8 @@ export interface PracticeControls {
   fastForwardTo(pot: Address): void;
   /** Practice contributors fill the rest of the goal. */
   fillGoal(pot: Address): Promise<void>;
+  /** Makes a swap that hasn't been paid yet fail once it is, and send the money back the way 1Click does. */
+  failSwap(depositAddress: string): void;
   reset(): void;
   /** Seconds practice time is ahead of real time. */
   offset(): number;

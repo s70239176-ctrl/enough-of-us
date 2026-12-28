@@ -1991,7 +1991,7 @@ figcaption {
   padding: 20px 26px 24px;
 }
 
-.practice-controls h2 {
+.practice-controls :is(h2, h3) {
   font-size: 1.1875rem;
   margin-bottom: 6px;
 }
@@ -2020,6 +2020,27 @@ figcaption {
 
 .practice-controls :focus-visible {
   outline-color: #ffffff;
+}
+
+.break-it {
+  margin-top: 32px;
+}
+
+.break-it ul {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.break-it li {
+  display: grid;
+  grid-template-columns: minmax(0, 232px) minmax(0, 1fr);
+  gap: 8px 20px;
+  align-items: center;
+  border-top: 1px solid #4a4447;
+  padding-top: 14px;
 }
 
 /* Raised over time */
@@ -2537,6 +2558,10 @@ figcaption {
   margin-bottom: 32px;
 }
 
+.notice + :is(.receipt, p) {
+  margin-top: 24px;
+}
+
 .receipt .sheet-foot {
   max-width: none;
   margin-bottom: 0;
@@ -2826,6 +2851,10 @@ figcaption {
 }
 
 @media (max-width: 720px) {
+  .break-it li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .container {
     padding: 0 20px;
   }

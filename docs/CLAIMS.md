@@ -28,6 +28,8 @@ Each row links the line of code that makes the claim true and the test or check 
 | 20 | A network failure is never shown as a refusal | [`if (name) return { accepted: false`](../app/src/backend/chain.ts#L206) | [`instead of calling it a refusal`](../app/src/backend/chain.test.ts#L49) | Not needed |
 | 21 | Anyone can release a fund that met its goal, with no wallet | [`export function useRelease`](../app/src/hooks.ts#L84) | `npm run e2e`: "anyone can release, and only the payee is paid" | Not yet |
 | 22 | The page contacts only our site, 1Click and two BNB Chain RPC providers | [`connect-src`](../app/scripts/build-vercel.ts#L25) | The browser blocks anything else; checked with a request to another host on 22 Dec 2026 | Not needed |
+| 23 | A payment survives the page closing: a reopened page finishes it from what the browser saved | [`startSwap<D`](../app/src/lib/slip.ts#L204) saves it before you pay | [`survives the page closing`](../app/src/backend/practice.test.ts#L140) | Not yet |
+| 24 | If the swap back to ZEC fails, the money returns to the slip and can be refunded again | [`export function slipState`](../app/src/lib/slipState.ts#L31) offers it | `npm run e2e`: "if the swap back fails, the money returns to the slip and can be tried again" | Not yet |
 
 ## Measured numbers
 
