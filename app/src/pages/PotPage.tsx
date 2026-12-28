@@ -26,7 +26,10 @@ export function PotPage({ address, cheat = false }: { address: Address; cheat?: 
   const cheatSection = useRef<HTMLElement>(null);
   const ready = pot.data !== undefined && ledger.data !== undefined && ledger.data.length === pot.data.ledgerLength;
   useEffect(() => {
-    if (cheat && ready) cheatSection.current?.focus();
+    if (!cheat || !ready) return;
+    // Focus alone would centre a section taller than the screen, hiding its heading.
+    cheatSection.current?.scrollIntoView();
+    cheatSection.current?.focus({ preventScroll: true });
   }, [cheat, ready]);
 
   if (pot.loading && !pot.data) return <Loading label="Reading the fund…" />;

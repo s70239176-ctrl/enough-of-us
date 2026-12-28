@@ -1,0 +1,40 @@
+# What we tried, dropped and got wrong
+
+## Tried or planned, then dropped
+
+| What | Why it went | Now |
+|---|---|---|
+| **A refund must match the amount owed exactly** | Slips are public after their first payment. Anyone could send one a speck of USDT and make its refund fail, for less than a cent a time | The contract pays exactly what the slip signed and leaves the speck behind |
+| **OpenZeppelin's `SignatureChecker` for the payee** | It rejected the real signature of an account with attached code (EIP-7702), which BNB Chain wallets now create. Only a test on a copy of mainnet caught it | The account's own key is checked first |
+| **Contributions of $1 or $2** | Swapping back costs about $0.20 whatever the amount, so $2 returned $1.79 | $5 is the smallest: $4.76 comes back |
+| **Signing the refund in advance** | The swap back needs a price, and prices expire within about an hour | You come back after the deadline, and the slip signs then |
+| **Reading a fund's history from event logs** | Public BNB Chain endpoints limit log queries, so the page could fail to show the one thing it must | The history is stored in the contract |
+| **Showing how many people joined** | One person can pay twice | It counts contributions, and says so |
+| **A 15-minute fund** | A payment takes about 8 minutes, so the page stops taking them 20 minutes before a deadline. That fund could never take one | One hour is the shortest the page offers |
+| **A tag on our swaps for the swap service** | It would have marked every one of our payments in a public explorer | We send none |
+| **Swaps hidden from the public explorer** | The service refused our price request without a partner key (27 Dec). A key can't be kept in a browser, so prices would have to pass through our server, which would then see Zcash addresses | Not built. Each refund needs a fresh address |
+| **The first design** | It was too playful for something that holds a legal fund's money | Redrawn as the papers it stands in for: a statement of account, a signed deed and a slip |
+| **"Fund a legal defence without joining a donor list" as the headline** | Hiding the giver is only half of it. Being able to refund them is the harder half | The refund comes first |
+
+## Bugs we found in our own work
+
+Each was found before anyone else used the site, and none involved real money.
+
+| Found | Bug | Fix |
+|---|---|---|
+| 22 Dec 2026 | A receipt could show someone else's contribution as yours | It follows your own slip |
+| 22 Dec 2026 | A payment that landed after the deadline was still called "counted" | It says the payment was late, and that you can take it back |
+| 22 Dec 2026 | Moving between practice and live on **Open a fund** crashed the page, or left the practice payee in the live form | Each mode starts with an empty form |
+| 22 Dec 2026 | The relayer blamed the fund when its own network connection had failed | It says the relayer couldn't send it, and that the money is safe |
+| 22 Dec 2026 | A fund that had paid out showed its deadline as the closing date | It shows the payout date |
+| 22 Dec 2026 | A used slip still claimed to be worth a refund | It says it's used up, and how |
+
+A rule that came out of the same habit: "Try to cheat this fund" accepts only an error the contract itself names as a refusal. Network endpoints fail in ways that look like one, and showing those as proof would be false.
+
+## Build log
+
+| Date | What happened |
+|---|---|
+| 22 Dec 2026 | Idea chosen. Contracts, site, relayer and practice mode built. Both endings pass on a private copy of BNB Chain. Costs measured from live quotes. The design was redrawn twice |
+| 27 Dec 2026 | First commits. The swap service refuses a hidden swap without a partner key |
+| 28 Dec 2026 | Repository made public. "Try to cheat this fund" and "Release a payout yourself" added. The pitch now leads with the refund |

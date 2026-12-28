@@ -1734,6 +1734,10 @@ figcaption {
 
 /* Try to cheat this fund: what is asked on the left, the contract's answer on the right */
 
+[aria-labelledby='cheat-title'] {
+  scroll-margin-top: 24px;
+}
+
 .attempts {
   list-style: none;
   margin: 24px 0 0;

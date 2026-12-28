@@ -6,6 +6,8 @@ BNB Chain holds the money as USDT, in a fund that can only ever pay one payee, w
 
 > **Status, 28 Dec 2026:** built and tested against real USDT on a fork of BNB Chain mainnet. Not deployed to mainnet yet, so there are no live transactions to show.
 
+**Judges:** [three-minute route](docs/JUDGES.md) · [every claim and its proof](docs/CLAIMS.md) · [what we tried, dropped and got wrong](docs/DECISIONS.md)
+
 Built for the **BNB Chain Privacy Hackathon** · Track: **Shielded Labs × NoirWallet, Bringing ZEC to BNB Chain**
 
 ![A practice fund. Its public statement lists every payment, and the Name column is blank.](docs/fund.png)
@@ -98,7 +100,9 @@ The full list, and what each party can see, is in [docs/SECURITY.md](docs/SECURI
 
 ## Deep dive
 
+- [For judges: three minutes](docs/JUDGES.md)
 - [Every claim and its proof](docs/CLAIMS.md)
+- [What we tried, dropped and got wrong](docs/DECISIONS.md)
 - [Architecture and design decisions](docs/ARCHITECTURE.md)
 - [Security: what we prove, what we found, what's left](docs/SECURITY.md)
 - [Deploying and recording a deployment](docs/DEPLOYMENTS.md)

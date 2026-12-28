@@ -15,7 +15,7 @@ No step needs a key, a wallet or money.
 | Command (in `app/`) | What you get |
 |---|---|
 | `npm run dev` | The site on port 5173, with practice mode |
-| `npm run dev:local` | The site on port 5174 against real contracts on a private copy of BNB Chain. Run `forge build` first. It prints a slip for a fund that has already missed its goal: load it on **My slips** to try a refund |
+| `npm run dev:local` | The site on port 5174 against real contracts on a private copy of BNB Chain. Run `forge build` first. One fund has met its goal, so you can release it. Another has missed: load the slip this prints on **My slips** to try the refund |
 | `npm run build:vercel`, then `npm run serve:output` | The production build on port 4173, with its security headers |
 
 ## Check it
