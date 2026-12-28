@@ -6,17 +6,17 @@ Once it is, `app/src/deployments/56.json` is the only record of what's live. The
 
 ## Deploy the contracts
 
-You need [Foundry](https://getfoundry.sh) and a wallet with about 0.001 BNB. Deployment costs about 0.00026 BNB at 0.05 gwei. Use a new wallet that holds nothing else: it has no role after deployment.
+You need [Foundry](https://getfoundry.sh) and a wallet with about 0.001 BNB. A rehearsal on 28 Dec 2026 cost 0.0002 BNB at 0.05 gwei. Use a new wallet that holds nothing else: it has no role after deployment.
 
 ```powershell
-# 1. Store the deployer's key, encrypted, on your machine. It asks for the key and a password.
-cast wallet import deployer --interactive
+# 1. Make a new wallet, encrypted on your machine. It asks for a password and prints the address to fund.
+cast wallet new deployer
 
 # 2. Rehearse on a copy of mainnet. This sends nothing.
 forge script contracts/script/Deploy.s.sol --fork-url https://bsc-dataseed.bnbchain.org --account deployer
 
 # 3. Deploy.
-forge script contracts/script/Deploy.s.sol --rpc-url https://bsc-dataseed.bnbchain.org --account deployer --broadcast
+forge script contracts/script/Deploy.s.sol --rpc-url https://bsc-dataseed.bnbchain.org --account deployer --broadcast --slow
 ```
 
 The script refuses any chain but BNB Chain, and any token without 18 decimals.
@@ -32,30 +32,33 @@ This reads the factory's settings back from the chain, and refuses a factory wit
 
 ## Verify the source
 
-Use the three addresses that `record` wrote to `56.json`. A free [Etherscan API key](https://etherscan.io/apidashboard) covers BscScan; Etherscan says [verification stays free on every network it supports](https://kb.etherscan.com/whats-changing-in-the-free-api-tier-coverage-and-why).
+Use the three addresses that `record` wrote to `56.json`. [Sourcify](https://sourcify.dev) needs no account:
 
 ```powershell
-$rpc = "https://bsc-dataseed.bnbchain.org"
-forge verify-contract <factory> contracts/src/PotFactory.sol:PotFactory --chain 56 --rpc-url $rpc --guess-constructor-args --watch --etherscan-api-key <key>
-forge verify-contract <potImplementation> contracts/src/Pot.sol:Pot --chain 56 --rpc-url $rpc --constructor-args $(cast abi-encode "constructor(address)" <forwarderImplementation>) --watch --etherscan-api-key <key>
-forge verify-contract <forwarderImplementation> contracts/src/SlipForwarder.sol:SlipForwarder --chain 56 --watch --etherscan-api-key <key>
+forge verify-contract <factory> contracts/src/PotFactory.sol:PotFactory --chain 56 --verifier sourcify
+forge verify-contract <potImplementation> contracts/src/Pot.sol:Pot --chain 56 --verifier sourcify
+forge verify-contract <forwarderImplementation> contracts/src/SlipForwarder.sol:SlipForwarder --chain 56 --verifier sourcify
+cd app
+npm run deployment -- mark-verified sourcify
 ```
 
-When BscScan shows the source, run `npm run deployment -- mark-verified`.
+The last command asks Sourcify about all three before it writes anything.
+
+BscScan keeps its own copy. With a free [Etherscan API key](https://etherscan.io/apidashboard), run the same three commands with `--verifier etherscan --etherscan-api-key <key>`, adding `--guess-constructor-args --rpc-url https://bsc-dataseed.bnbchain.org` for the first two. When BscScan shows the source, run `npm run deployment -- mark-verified bscscan`.
 
 ## Deploy the website and the relayer
 
-Both deploy as one Vercel project:
+Both deploy as one Vercel project, from the `app` folder. `app/vercel.json` holds the build settings.
 
-1. Import the repository and set the root directory to `app`. `app/vercel.json` holds the build settings.
-2. Set the environment variables:
+1. Link the folder with `vercel link`, then set the environment variables:
 
 | Variable | Needed? | Value |
 |---|---|---|
-| `RELAYER_PRIVATE_KEY` | Yes, marked sensitive | A new wallet that holds about $0.50 of BNB for gas and nothing else |
+| `RELAYER_PRIVATE_KEY` | Yes, marked sensitive | A wallet that holds about $1 of BNB for gas and nothing else. The deployer's wallet will do: it has no power over the contracts |
 | `BSC_RPC_URLS` | No | Your own RPC addresses for the relayer, separated by commas |
 | `VITE_REPO_URL` | No | Shows a source link in the footer |
 
+2. Run `vercel deploy --prod`. The build runs on Vercel's machine.
 3. Open `/api/relay` on the live site. It shows the relayer's address and its gas balance, or says what's missing.
 
 ## Record the evidence

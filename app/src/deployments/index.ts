@@ -21,8 +21,8 @@ export interface Deployment {
   deployBlock: number;
   deployTx: Hex;
   deployedAt: string;
-  /** Set once the source is verified on BscScan. */
-  verified?: boolean;
+  /** Where anyone can check that the published source is what's running. */
+  verifiedOn?: ('sourcify' | 'bscscan')[];
   /** The demo pots shown on the home page. */
   pots: { address: Address; label: string; story?: string }[];
   evidence: Evidence[];

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Fund a legal defence from shielded ZEC without joining a public donor list; if the goal is missed, everyone is refunded.",
+  "description": "A fund that can refund you without knowing who you are: pay from shielded ZEC, held on BNB Chain.",
   "license": "MIT",
   "engines": {
     "node": ">=22.12.0"

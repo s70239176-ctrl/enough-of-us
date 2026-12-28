@@ -4,9 +4,9 @@
 
 BNB Chain holds the money as USDT, in a fund that can only ever pay one payee, who signed its terms. The claim to your refund is a one-time key in your browser, not your name. In live quotes on 22 Dec 2026, a $5 contribution cost $5.07 of ZEC and **its refund returned $4.76**.
 
-> **Status, 28 Dec 2026:** built and tested against real USDT on a fork of BNB Chain mainnet. Not deployed to mainnet yet, so there are no live transactions to show.
+> **Status, 28 Dec 2026:** the site is live with practice money. The contracts are tested against real USDT on a fork of BNB Chain mainnet but not deployed there yet, so there are no live transactions to show.
 
-**Judges:** [three-minute route](docs/JUDGES.md) · [every claim and its proof](docs/CLAIMS.md) · [what we tried, dropped and got wrong](docs/DECISIONS.md)
+**[Open the site](https://enough-of-us.vercel.app)** · **Judges:** [three-minute route](docs/JUDGES.md) · [every claim and its proof](docs/CLAIMS.md) · [what we tried, dropped and got wrong](docs/DECISIONS.md)
 
 Built for the **BNB Chain Privacy Hackathon** · Track: **Shielded Labs × NoirWallet, Bringing ZEC to BNB Chain**
 
@@ -14,21 +14,13 @@ Built for the **BNB Chain Privacy Hackathon** · Track: **Shielded Labs × NoirW
 
 ## Try it in 60 seconds (no wallet, no money)
 
-You need Node 22.12 or newer.
-
-```
-cd app
-npm ci --ignore-scripts
-npm run dev
-```
-
-1. Open `http://localhost:5173` and press **Try it with practice money**. You'll see a tenants' legal fund at $35 of $60, and its statement of account with a blank Name column.
+1. Open **[enough-of-us.vercel.app](https://enough-of-us.vercel.app)** and press **Try it with practice money**. You'll see a tenants' legal fund at $35 of $60, and its statement of account with a blank Name column.
 2. Press **Contribute**, pick an amount, and use the sample address. You'll see your return slip: the only claim to your money, held by you.
 3. Save the slip and pay. Seconds later your contribution is counted. (A real swap takes about 8 minutes.) Or press a button under **Make something go wrong** and get your money back.
 4. Back on the fund page, press **Fast-forward past the deadline**, then open **My slips** and take your money back.
 5. On any fund page, press **Try all 7** under "Try to cheat this fund" and see what the contract's rules refuse.
 
-Practice mode runs in your browser. The money is pretend; the slip's key and its refund signature are real.
+Practice mode runs in your browser. The money is pretend; the slip's key and its refund signature are real. To run it yourself, see [docs/LOCAL.md](docs/LOCAL.md).
 
 ## Who it's for
 
@@ -75,7 +67,7 @@ ZEC becomes USDT at work on BNB Chain, and the same contracts suit any group fun
 
 ## Track requirements
 
-- [x] Accessible demo or reproducible run instructions: above, and [docs/LOCAL.md](docs/LOCAL.md)
+- [x] Accessible demo and run instructions: [the site](https://enough-of-us.vercel.app) and [docs/LOCAL.md](docs/LOCAL.md)
 - [x] Repository with setup and integration instructions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [x] The problem, the ZEC use case and its value to BNB Chain: above
 - [ ] A verifiable end-to-end flow on BNB Chain, with transaction hashes: after deployment

@@ -5,7 +5,7 @@
  *   npm run deployment -- record                              after `forge script … --broadcast`
  *   npm run deployment -- add-pot <address> "<label>" ["<story>"]
  *   npm run deployment -- add-evidence <bsc-tx|zcash-tx|swap> <hash, txid or deposit address> "<label>" ["<note>"]
- *   npm run deployment -- mark-verified                       once the source shows on BscScan
+ *   npm run deployment -- mark-verified <sourcify|bscscan>    once the source shows there
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -82,7 +82,7 @@ async function main([command, ...args]: string[]) {
       }
       const deployment = await describeDeployment(client, deployTx, BSC_USDT);
       const previous = existsSync(file) ? load() : null;
-      saveDeployment(previous ? { ...deployment, ...(previous.verified ? { verified: true } : {}), pots: previous.pots, evidence: previous.evidence } : deployment);
+      saveDeployment(previous ? { ...deployment, ...(previous.verifiedOn ? { verifiedOn: previous.verifiedOn } : {}), pots: previous.pots, evidence: previous.evidence } : deployment);
       return `Recorded factory ${deployment.factory}`;
     }
     case 'add-pot': {
@@ -116,9 +116,21 @@ async function main([command, ...args]: string[]) {
       saveDeployment(deployment);
       return `Added evidence: ${label}`;
     }
-    case 'mark-verified':
-      saveDeployment({ ...load(), verified: true });
-      return 'Marked as verified on BscScan';
+    case 'mark-verified': {
+      const [site] = args;
+      if (site !== 'sourcify' && site !== 'bscscan') throw new Error('Usage: mark-verified <sourcify|bscscan>');
+      const deployment = load();
+      // Sourcify can be asked. BscScan needs an account key, so for that one a person has to look.
+      if (site === 'sourcify') {
+        for (const address of [deployment.factory, deployment.potImplementation, deployment.forwarderImplementation]) {
+          const response = await fetch(`https://sourcify.dev/server/v2/contract/${deployment.chainId}/${address}`);
+          const { match } = (await response.json()) as { match?: string | null };
+          if (!match) throw new Error(`Sourcify has no verified source for ${address} yet.`);
+        }
+      }
+      saveDeployment({ ...deployment, verifiedOn: [...new Set([...(deployment.verifiedOn ?? []), site])] });
+      return `Marked as verified on ${site}`;
+    }
     default:
       throw new Error('Commands: record, add-pot, add-evidence, mark-verified');
   }

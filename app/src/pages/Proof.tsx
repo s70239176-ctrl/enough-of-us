@@ -163,7 +163,15 @@ export function Proof() {
               </div>
               <div>
                 <dt>Source code</dt>
-                <dd>{deployment.verified ? 'Verified on BscScan' : 'Not verified on BscScan yet'}</dd>
+                <dd>
+                  {!deployment.verifiedOn?.length && 'Not verified yet'}
+                  {deployment.verifiedOn?.includes('sourcify') && (
+                    <ExternalLink href={`https://repo.sourcify.dev/${deployment.chainId}/${deployment.factory}`}>Verified on Sourcify</ExternalLink>
+                  )}{' '}
+                  {deployment.verifiedOn?.includes('bscscan') && backend.addressUrl(deployment.factory) && (
+                    <ExternalLink href={`${backend.addressUrl(deployment.factory)}#code`}>Verified on BscScan</ExternalLink>
+                  )}
+                </dd>
               </div>
             </dl>
           </section>

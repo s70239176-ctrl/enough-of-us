@@ -2,17 +2,11 @@
 
 Enough of Us is a fund that can refund you without knowing who you are. You pay from shielded ZEC, BNB Chain holds the money for one signed payee, and if the goal is missed your share comes back to a fresh shielded address.
 
-> **28 Dec 2026: nothing is on mainnet yet.** This route uses practice money on your own machine. Real transactions will be listed here, and on the site's Proof page, once there are some.
+> **28 Dec 2026: the site is live, but the contracts aren't on mainnet yet.** This route uses practice money. Real transactions will be listed here, and on the site's Proof page, once there are some.
 
 ## The route (no wallet, no money)
 
-```
-cd app
-npm ci --ignore-scripts
-npm run dev
-```
-
-Open `http://localhost:5173`.
+Open **[enough-of-us.vercel.app](https://enough-of-us.vercel.app)**. It runs in your browser: nothing to install.
 
 | Minute | Do this | What you'll see |
 |---|---|---|
@@ -27,12 +21,13 @@ Open `http://localhost:5173`.
 
 ## Now ask the real contracts
 
-Practice mode checks a copy of the contract's rules in your browser. This puts the same questions to the contracts themselves, on a private copy of BNB Chain with the real USDT contract. You need [Foundry](https://getfoundry.sh).
+Practice mode checks a copy of the contract's rules in your browser. This puts the same questions to the contracts themselves, on a private copy of BNB Chain with the real USDT contract. You need Node 22.12 or newer and [Foundry](https://getfoundry.sh).
 
 ```
 git submodule update --init --recursive
 forge build
 cd app
+npm ci --ignore-scripts
 npm run dev:local
 ```
 
