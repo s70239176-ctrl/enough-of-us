@@ -39,7 +39,7 @@ Practice mode runs in your browser. The money is pretend; the slip's key and its
 |---|---|---|
 | NoirWallet Zcash Wallet Adapter | Pays the exact quoted amount, always from the shielded pool | [`fundingSource: 'shielded' })`](app/src/lib/zcashWallet.ts#L80) |
 | NoirWallet history | Warns if your ZEC arrived in the last 24 hours, when timing could link you | [`export function latestRecentArrival`](app/src/lib/zcashWallet.ts#L52) |
-| Unified addresses (ZIP-316) | Refuses transparent addresses, warns about mixed ones | [`export function checkReceiveAddress`](app/src/lib/zcash.ts#L355) |
+| Unified addresses (ZIP-316) | Refuses transparent addresses, warns about mixed ones | [`export function checkReceiveAddress`](app/src/lib/zcash.ts#L374) |
 | Payment requests (ZIP-321) | Lets any other Zcash wallet pay by QR code | [`export function paymentRequestUri`](app/src/lib/zcashWallet.ts#L24) |
 
 NEAR Intents 1Click does the swaps, both ways: [`export function contributionQuoteRequest`](app/src/lib/oneclick.ts#L171) and [`export function refundQuoteRequest`](app/src/lib/oneclick.ts#L199).
