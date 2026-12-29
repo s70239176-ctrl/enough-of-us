@@ -34,8 +34,9 @@ Each was found before anyone else used the site, and none involved real money.
 | 28 Dec 2026 | Trying again threw away the failed swap's quote, which is what a dispute would need | Every quote is kept with its slip |
 | 28 Dec 2026 | The site would show, and take payments for, a look-alike fund that our factory never made | It asks the factory first |
 | 28 Dec 2026 | The site took payments even if the relayer had no gas to move them into the fund | It checks before giving out a payment address |
+| 30 Dec 2026 | The site called older Sapling (`zs1`) addresses fine for refunds. Since this month's Zcash upgrade no swap can pay them, so the refund would have stopped with an unexplained error | It accepts only `u1` addresses the swap service can pay, and says what to use instead. A live test asks the service about each kind |
 
-The last two turned up while checking the site against the live contracts. The four before them turned up while building "Make something go wrong", which is the reason to build such a thing.
+The last one turned up while working out how to buy ZEC for our own test. The two before it turned up while checking the site against the live contracts, and the four before those turned up while building "Make something go wrong", which is the reason to build such a thing.
 
 A rule that came out of the same habit: "Try to cheat this fund" accepts only an error the contract itself names as a refusal. Network endpoints fail in ways that look like one, and showing those as proof would be false.
 
@@ -46,3 +47,4 @@ A rule that came out of the same habit: "Try to cheat this fund" accepts only an
 | 22 Dec 2026 | Idea chosen. Contracts, site, relayer and practice mode built. Both endings pass on a private copy of BNB Chain. Costs measured from live quotes. The design was redrawn twice |
 | 27 Dec 2026 | First commits. The swap service refuses a hidden swap without a partner key |
 | 28 Dec 2026 | Repository made public. "Try to cheat this fund" and "Release a payout yourself" added. The pitch now leads with the refund. "Make something go wrong" added, and four bugs it exposed fixed. Site online. Contracts deployed to BNB Chain mainnet and their source verified |
+| 30 Dec 2026 | Address check updated for this month's Zcash upgrade |

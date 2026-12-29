@@ -11,29 +11,12 @@ import {
   f4jumbleInverse,
   inspectZcashAddress,
 } from './zcash';
+import { ADDRESS_KINDS, encodeUnified } from './__fixtures__/addressKinds';
 import fixture from './__fixtures__/zip316-unified-address-vectors.json';
 
 const hex = (bytes: Uint8Array | undefined) =>
   bytes === undefined ? null : Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 const fromHex = (h: string) => Uint8Array.from(h.match(/../g)!.map((b) => parseInt(b, 16)));
-
-/** The forward direction of ZIP-316 encoding, used to prove decode(encode(x)) and to build Sapling/transparent cases. */
-function compactSize(n: number): number[] {
-  if (n < 0xfd) return [n];
-  if (n <= 0xffff) return [0xfd, n & 0xff, n >> 8];
-  return [0xfe, n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, n >>> 24];
-}
-
-function encodeUnified(items: { typecode: number; data: Uint8Array }[]): string {
-  const bytes: number[] = [];
-  for (const { typecode, data } of [...items].sort((a, b) => a.typecode - b.typecode)) {
-    bytes.push(...compactSize(typecode), ...compactSize(data.length), ...data);
-  }
-  const padding = new Uint8Array(16);
-  padding[0] = 'u'.charCodeAt(0);
-  const jumbled = f4jumble(Uint8Array.from([...bytes, ...padding]));
-  return bech32Encode('u', convertBits(jumbled, 8, 5, true)!, 'bech32m');
-}
 
 describe('bech32 / bech32m (BIP-173, BIP-350 test vectors)', () => {
   // Copied from the BIP texts (bitcoin/bips, bip-0173.mediawiki and bip-0350.mediawiki).
@@ -219,12 +202,23 @@ describe('inspectZcashAddress and checkReceiveAddress', () => {
 
   it('gives the contributor a clear verdict', () => {
     expect(checkReceiveAddress(shieldedOnly).level).toBe('ok');
-    expect(checkReceiveAddress(zs).level).toBe('ok');
     expect(checkReceiveAddress(withTransparent).level).toBe('warn');
     expect(checkReceiveAddress(t1)).toMatchObject({ level: 'error' });
     expect(checkReceiveAddress(t1).message).toMatch(/public/);
     expect(checkReceiveAddress('').level).toBe('error');
     expect(checkReceiveAddress('utest1abc').message).toMatch(/testnet/);
     expect(checkReceiveAddress('hello').message).toMatch(/isn't a valid Zcash address/);
+  });
+
+  it.each([
+    ['a Sapling address', ADDRESS_KINDS.sapling, /older Sapling address/],
+    ['a unified address with only a Sapling part', ADDRESS_KINDS.saplingInUnified, /older Sapling address/],
+    ['a public Quantum-Safe address', ADDRESS_KINDS.quantumSafe, /That address is public/],
+    ['a Revision 2 shielded address', ADDRESS_KINDS.shieldedRevision2, /can't pay it yet/],
+  ])('refuses %s, and says to use one that starts with u1', (_, address, reason) => {
+    const check = checkReceiveAddress(address);
+    expect(check.level).toBe('error');
+    expect(check.message).toMatch(reason);
+    expect(check.message).toMatch(/starts with u1/);
   });
 });

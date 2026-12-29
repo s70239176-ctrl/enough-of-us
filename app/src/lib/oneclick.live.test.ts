@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { OneClickClient, contributionQuoteRequest, refundQuoteRequest } from './oneclick';
 import { checkReceiveAddress } from './zcash';
+import { ADDRESS_KINDS } from './__fixtures__/addressKinds';
 import fixture from './__fixtures__/zip316-unified-address-vectors.json';
 
 const live = import.meta.env.MODE === 'live';
@@ -47,5 +48,22 @@ describe.skipIf(!live)('1Click, live dry quotes', () => {
     expect(quote.amountIn).toBe('5000000000000000000');
     expect(BigInt(quote.amountOut)).toBeGreaterThan(0n);
     expect(Number(quote.amountOutUsd)).toBeGreaterThan(4.5);
+  }, 60_000);
+
+  it('can pay every address our check allows, and none of the kinds it calls unpayable', async () => {
+    const pays = (recipient: string) =>
+      client.quote(refundQuoteRequest({ amount: 5n * 10n ** 18n, recipient, forwarder: FORWARDER, dry: true, now })).then(
+        () => true,
+        (error: unknown) => {
+          if (/recipient is not valid/.test(String(error))) return false;
+          throw error;
+        },
+      );
+    // It also pays public addresses. Our check refuses those for privacy, not because they fail.
+    const { transparent, ...rest } = ADDRESS_KINDS;
+    expect(checkReceiveAddress(transparent).level).toBe('error');
+    const answers = await Promise.all(Object.entries(rest).map(async ([kind, address]) => [kind, await pays(address)]));
+    const ours = Object.entries(rest).map(([kind, address]) => [kind, checkReceiveAddress(address).level !== 'error']);
+    expect(Object.fromEntries(answers)).toEqual(Object.fromEntries(ours));
   }, 60_000);
 });

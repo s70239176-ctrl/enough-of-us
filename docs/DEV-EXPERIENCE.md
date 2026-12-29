@@ -13,7 +13,8 @@ Notes for the NoirWallet, NEAR Intents and BNB Chain teams, from building Enough
 
 1. **A way to ask for a fresh address.** This is our biggest request. Swap services publish the address they return ZEC to, so any app that pays through a swap needs a new shielded address each time. The adapter only lists existing accounts, so our users must make an address by hand and paste it.
 2. **A documented unit for `timestamp` in the transaction history.** The type is `number`. We accept both seconds and milliseconds and tell them apart by size: [`export function toSeconds`](../app/src/lib/zcashWallet.ts#L47).
-3. **Documented values for `type` in the history.** It's a plain `string`, so our check for incoming payments matches several likely spellings: [`const INCOMING`](../app/src/lib/zcashWallet.ts#L44). A fixed list would make that safe.
+3. **A warning for apps about `tu1` addresses.** The wallet's new Quantum-Safe addresses are public. An app that asks someone to paste "your Zcash address" may now be given one. We refuse them and name the right menu.
+4. **Documented values for `type` in the history.** It's a plain `string`, so our check for incoming payments matches several likely spellings: [`const INCOMING`](../app/src/lib/zcashWallet.ts#L44). A fixed list would make that safe.
 
 ## NEAR Intents 1Click
 
@@ -25,7 +26,7 @@ Notes for the NoirWallet, NEAR Intents and BNB Chain teams, from building Enough
 
 **What would have helped**
 
-1. **A clear statement on shielded recipients.** Quotes accept `u1` addresses for ZEC, but we couldn't find a page that says which part of a unified address gets paid. For a privacy app that's the central question.
+1. **A clear statement on shielded recipients.** We couldn't find a page that says which Zcash addresses can be paid, or which part of a unified address gets paid. For a privacy app that's the central question. We asked with dry quotes on 30 Dec 2026: `u1` addresses with an Orchard receiver are accepted. `zs1`, `zu1`, `tu1` and Sapling-only `u1` addresses are refused with "recipient is not valid", which doesn't say why.
 2. **Return addresses hidden from the public explorer.** It shows each swap's refund address with no login. We warn people and insist on fresh addresses, but most won't expect it.
 3. **Published minimums.** We found them by trying: about $0.82 of USDT and 0.0013 ZEC on 22 Dec 2026.
 4. **A clearer rejection for scripts.** Some default HTTP clients get Cloudflare error 1010. Sending our own user agent fixed it: [`headers['user-agent']`](../app/src/lib/oneclick.ts#L135).

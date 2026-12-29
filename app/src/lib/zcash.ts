@@ -348,16 +348,34 @@ export interface AddressCheck {
   info: ZcashAddressInfo | null;
 }
 
+/** Address kinds a wallet can show that can't be used here, by how they start. Each message says what to do instead. */
+const UNUSABLE: readonly (readonly [start: RegExp, message: string])[] = [
+  [/^(utest1|zutest1|tutest1|textest1|ztestsapling1|tm|t2)/, "That's a testnet address. Use a mainnet one that starts with u1."],
+  [
+    /^tu1/,
+    'That address is public, so anyone could see the payment. (Noir Wallet calls it Quantum-Safe.) ' +
+      'Use your shielded address, which starts with u1. In Noir Wallet: Receive, then ZEC, then Zcash Shield.',
+  ],
+  [/^zu1/, "That's a newer kind of shielded address, and the swap service can't pay it yet. Use one that starts with u1."],
+];
+
+/** Since the NU8 upgrade of December 2026, no new money can enter the Sapling pool (ZIP 219), so no swap can pay it. */
+const SAPLING_CLOSED =
+  "That's an older Sapling address. Since a Zcash upgrade in December 2026, it can't receive money from a swap. " +
+  'Update your wallet, then use a new shielded address that starts with u1.';
+
 /**
  * Checks an address a contributor pastes to receive ZEC (a refund, or unused ZEC from a payment).
  * Errors block the step; warnings explain a privacy cost and need the contributor's confirmation.
+ *
+ * Only a u1 address with an Orchard receiver passes. That's also the only shielded kind 1Click pays: the live test
+ * in oneclick.live.test.ts asks it about each kind.
  */
 export function checkReceiveAddress(input: string): AddressCheck {
   const s = input.trim();
   if (s === '') return { level: 'error', message: 'Paste a shielded Zcash address.', info: null };
-  if (/^(utest1|ztestsapling1|tm|t2)/.test(s)) {
-    return { level: 'error', message: "That's a testnet address. Use a mainnet one (it starts with u1 or zs1).", info: null };
-  }
+  const unusable = UNUSABLE.find(([start]) => start.test(s));
+  if (unusable) return { level: 'error', message: unusable[1], info: null };
   const info = inspectZcashAddress(s);
   if (!info) {
     return {
@@ -369,11 +387,11 @@ export function checkReceiveAddress(input: string): AddressCheck {
   if (!info.shielded) {
     return {
       level: 'error',
-      message:
-        "That's a transparent address, so anything sent to it is public. Use a shielded address: it starts with u1 or zs1.",
+      message: "That's a transparent address, so anything sent to it is public. Use a shielded address that starts with u1.",
       info,
     };
   }
+  if (!info.receivers.includes('orchard')) return { level: 'error', message: SAPLING_CLOSED, info };
   if (info.transparent) {
     return {
       level: 'warn',
@@ -383,12 +401,5 @@ export function checkReceiveAddress(input: string): AddressCheck {
       info,
     };
   }
-  return {
-    level: 'ok',
-    message:
-      info.kind === 'unified'
-        ? `Shielded address (${info.receivers.join(' + ')}). Use it for this payment only.`
-        : 'Shielded Sapling address. Use it for this payment only.',
-    info,
-  };
+  return { level: 'ok', message: `Shielded address (${info.receivers.join(' + ')}). Use it for this payment only.`, info };
 }
