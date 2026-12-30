@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type SlipFacts, slipState } from './slipState';
+import { PAYMENT_OVERDUE_SECONDS } from './constants';
+import { type SlipFacts, slipState, unseenPayment } from './slipState';
 
 const USDT = 10n ** 18n;
 const none = { credited: 0n, late: 0n, nonce: 0n, refundable: 0n };
@@ -56,5 +57,25 @@ describe('what a slip says, and what it offers next', () => {
 
   it('closes the slip once the payee is paid', () => {
     expect(slipState(facts({ fund: 'released', position: counted }))).toMatchObject({ next: null, spent: 'paid' });
+  });
+});
+
+describe('a payment the swap service never sees', () => {
+  const sent = { status: 'PENDING_DEPOSIT', sentAt: 1_000, expiresAt: 1_000 + 3_600 } as const;
+
+  it('is given a fair chance, then questioned', () => {
+    expect(unseenPayment({ ...sent, now: sent.sentAt + PAYMENT_OVERDUE_SECONDS - 1 })).toBeNull();
+    expect(unseenPayment({ ...sent, now: sent.sentAt + PAYMENT_OVERDUE_SECONDS })).toBe('overdue');
+  });
+
+  it('is never sent to an address whose price has run out', () => {
+    expect(unseenPayment({ ...sent, now: sent.expiresAt })).toBe('expired');
+    expect(unseenPayment({ ...sent, sentAt: sent.expiresAt - 1, now: sent.expiresAt })).toBe('expired');
+  });
+
+  it('is left alone once it has been seen, or before the first answer', () => {
+    for (const status of ['KNOWN_DEPOSIT_TX', 'PROCESSING', 'SUCCESS', 'REFUNDED', null] as const) {
+      expect(unseenPayment({ ...sent, status, now: sent.expiresAt + 1 })).toBeNull();
+    }
   });
 });

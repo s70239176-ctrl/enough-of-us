@@ -2,7 +2,7 @@
 
 Each row links the line of code that makes the claim true and the test or check behind it. `npm run check:docs` (in `app/`) fails if a linked line moves or a named test disappears.
 
-"Mainnet" says whether the claim has been shown with a real transaction on BNB Chain. The contracts went live on 28 Dec 2026 ([transaction](https://bscscan.com/tx/0xf3538d1920885f24782a6707beae184164126d47032d978bd9c0a58a483f723c)). No fund has opened there yet, so claims about money still say "Not yet".
+"Mainnet" says whether the claim has been shown with a real transaction on BNB Chain. The contracts went live on 28 Dec 2026 ([transaction](https://bscscan.com/tx/0xf3538d1920885f24782a6707beae184164126d47032d978bd9c0a58a483f723c)). The first demo fund opened on 30 Dec, but no money has reached it yet, so claims about money still say "Not yet".
 
 | # | Claim | Code | Proof | Mainnet |
 |---|---|---|---|---|

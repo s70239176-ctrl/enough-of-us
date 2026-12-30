@@ -34,7 +34,7 @@ From `app/`:
 | Command | What it checks | Time |
 |---|---|---|
 | `npm run typecheck` | Types across the site, relayer and scripts | 5 s |
-| `npm test` | 240 tests: slips, signatures, Zcash addresses, quotes, relayer, practice mode, failed payments, cheating attempts, engravings, charts | 15 s |
+| `npm test` | 243 tests: slips, signatures, Zcash addresses, quotes, relayer, practice mode, failed payments, cheating attempts, engravings, charts | 15 s |
 | `npm run test:live` | Our quote requests against the live 1Click service. No money moves | 6 s |
 | `npm run e2e` | 24 checks through both endings on a mainnet fork, with attacks. Run `forge build` first | 40 s |
 | `npm run check:docs` | Every code link and test name in these documents | 1 s |

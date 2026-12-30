@@ -11,6 +11,7 @@ import { alignZec, formatDateTime, formatDuration, formatTimeLeft, formatUsd } f
 import { describeSwapStatus, isFinalStatus, type SwapStatus } from '../lib/oneclick';
 import { type LedgerLine, contributionWindow } from '../lib/pot';
 import { type Slip, encodeSlip, newSlip, slipAddress, slipFile } from '../lib/slip';
+import { unseenPayment } from '../lib/slipState';
 import { type AddressCheck, checkReceiveAddress } from '../lib/zcash';
 import { SAMPLE_SHIELDED_ADDRESSES } from '../lib/sampleAddresses';
 import { href } from '../router';
@@ -206,7 +207,15 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [step, savedSlip]);
 
+  // When the visitor said they'd paid, to notice a payment that never shows up.
+  const [sentAt, setSentAt] = useState<number | null>(null);
+  useEffect(() => setSentAt(step === 4 ? backend.now() : null), [step, backend]);
+
   const slipAddr = slip ? slipAddress(slip) : null;
+  const unseen =
+    quote && sentAt !== null
+      ? unseenPayment({ status: swapStatus, sentAt, expiresAt: Math.floor(Date.parse(quote.deadline) / 1000), now })
+      : null;
   const paymentFailed = swapStatus !== null && swapStatus !== 'SUCCESS' && isFinalStatus(swapStatus);
 
   // Track the swap, then sweep it into the pot as soon as it lands.
@@ -612,6 +621,22 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
                       </Link>
                     </div>
                   </>
+                )}
+                {!counted && unseen && (
+                  <Notice
+                    tone="warn"
+                    title={unseen === 'expired' ? 'This payment address has expired' : 'We can’t see your payment yet'}
+                  >
+                    {unseen === 'expired' && 'Don’t send anything to it now: the swap service says late payments may be lost. '}
+                    Look at the payment in your wallet. If it says cancelled or failed, or isn’t there, your ZEC never left
+                    and you can pay again with the same slip. If it’s still pending, wait: paying twice could take your money
+                    twice.
+                    <div className="actions actions-tight">
+                      <button className="button button-small" onClick={() => void tryAgain()}>
+                        It didn’t go through. Pay again
+                      </button>
+                    </div>
+                  </Notice>
                 )}
                 {!counted && !paymentFailed && (
                   <>

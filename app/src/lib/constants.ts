@@ -58,3 +58,9 @@ export const RECENT_ARRIVAL_SECONDS = 24 * 60 * 60;
 
 /** 0.0001 BNB. At 0.05 gwei that pays for about eight contributions; below it, the site stops taking new ones. */
 export const MIN_RELAYER_BALANCE_WEI = 10n ** 14n;
+
+/**
+ * A payment the swap service hasn't seen after this long has probably failed. Noir Wallet cancels one that five Zcash
+ * blocks pass without including, which took a little over two minutes on 30 Dec 2026.
+ */
+export const PAYMENT_OVERDUE_SECONDS = 5 * 60;

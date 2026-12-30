@@ -2,7 +2,7 @@
 
 Enough of Us is a fund that can refund you without knowing who you are. You pay from shielded ZEC, BNB Chain holds the money for one signed payee, and if the goal is missed your share comes back to a fresh shielded address.
 
-> **28 Dec 2026: the contracts are on BNB Chain mainnet, but no fund has opened yet.** Check the [address](https://bscscan.com/address/0x19df62F76038472cf186BC83a9D945f8c267225d) and the [verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d). This route uses practice money. Real payments will be listed here, and on the site's Proof page, once there are some.
+> **30 Dec 2026: the contracts are on BNB Chain mainnet. The first demo fund has opened, but no money has reached it yet.** Check the [address](https://bscscan.com/address/0x19df62F76038472cf186BC83a9D945f8c267225d) and the [verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d). This route uses practice money. Real payments will be listed here, and on the site's Proof page, once there are some.
 
 ## The route (no wallet, no money)
 

@@ -1,6 +1,6 @@
 # What it was like to build on this stack
 
-Notes for the NoirWallet, NEAR Intents and BNB Chain teams, from building Enough of Us in December 2026. We haven't yet sent a mainnet payment, so this covers integration, not live use.
+Notes for the NoirWallet, NEAR Intents and BNB Chain teams, from building Enough of Us in December 2026. Our first try at a mainnet payment, on 30 Dec 2026, was cancelled by the wallet before it reached the chain, so this mostly covers integration, not live use.
 
 ## NoirWallet's Zcash Wallet Adapter (`@rhea-finance/zcash-wallet-adapter` 0.2.13)
 
@@ -14,7 +14,8 @@ Notes for the NoirWallet, NEAR Intents and BNB Chain teams, from building Enough
 1. **A way to ask for a fresh address.** This is our biggest request. Swap services publish the address they return ZEC to, so any app that pays through a swap needs a new shielded address each time. The adapter only lists existing accounts, so our users must make an address by hand and paste it.
 2. **A documented unit for `timestamp` in the transaction history.** The type is `number`. We accept both seconds and milliseconds and tell them apart by size: [`export function toSeconds`](../app/src/lib/zcashWallet.ts#L47).
 3. **A warning for apps about `tu1` addresses.** The wallet's new Quantum-Safe addresses are public. An app that asks someone to paste "your Zcash address" may now be given one. We refuse them and name the right menu.
-4. **Documented values for `type` in the history.** It's a plain `string`, so our check for incoming payments matches several likely spellings: [`const INCOMING`](../app/src/lib/zcashWallet.ts#L44). A fixed list would make that safe.
+4. **More time for a payment to be mined, or a way to hear that it wasn't.** Noir Wallet 2.3.2 gives a Zcash payment five blocks. That was a little over two minutes on 30 Dec 2026, and is probably why our first payment was cancelled. The app had its transaction id and kept waiting. A status the app could ask for would let it say so at once.
+5. **Documented values for `type` in the history.** It's a plain `string`, so our check for incoming payments matches several likely spellings: [`const INCOMING`](../app/src/lib/zcashWallet.ts#L44). A fixed list would make that safe.
 
 ## NEAR Intents 1Click
 

@@ -4,7 +4,7 @@
 
 BNB Chain holds the money as USDT, in a fund that can only ever pay one payee, who signed its terms. The claim to your refund is a one-time key in your browser, not your name. In live quotes on 22 Dec 2026, a $5 contribution cost $5.07 of ZEC and **its refund returned $4.76**.
 
-> **Status, 28 Dec 2026:** the contracts are [on BNB Chain mainnet](https://bscscan.com/address/0x19df62F76038472cf186BC83a9D945f8c267225d), with [verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d). No fund has opened yet, so no real money has moved. The site has practice money to try.
+> **Status, 30 Dec 2026:** the contracts are [on BNB Chain mainnet](https://bscscan.com/address/0x19df62F76038472cf186BC83a9D945f8c267225d), with [verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d). The first demo fund has opened, but no money has reached it yet. The site has practice money to try.
 
 **[Open the site](https://enough-of-us.vercel.app)** · **Judges:** [three-minute route](docs/JUDGES.md) · [every claim and its proof](docs/CLAIMS.md) · [what we tried, dropped and got wrong](docs/DECISIONS.md)
 
