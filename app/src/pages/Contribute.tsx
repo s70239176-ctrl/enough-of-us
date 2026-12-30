@@ -375,7 +375,7 @@ export function Contribute({ pot: potAddress }: { pot: Address }) {
                   label="Your return address"
                   hint={
                     <>
-                      If the swap returns any ZEC (what isn’t needed, or everything if it fails), it goes here. The swap
+                      If the swap returns any ZEC (a larger leftover, or everything if it fails), it goes here. The swap
                       service’s explorer shows this address publicly, so use a <strong>fresh shielded address</strong> you
                       haven’t shared. You’ll use another new one if you ever take a refund.
                     </>

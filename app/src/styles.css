@@ -3326,3 +3326,20 @@ figcaption {
     display: block;
   }
 }
+
+.how-to {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.how-to summary {
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.how-to ol {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}

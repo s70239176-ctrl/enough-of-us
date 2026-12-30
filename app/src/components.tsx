@@ -479,6 +479,14 @@ export function ZcashAddressField({
           {check.message}
         </p>
       )}
+      <details className="how-to">
+        <summary>How to make a new address in Noir Wallet</summary>
+        <ol>
+          <li>Press your account name at the top, then ⋯ beside the account you’re using.</li>
+          <li>Open Account details, then Zcash settings.</li>
+          <li>Press Generate new shielded address, and copy the one that starts with u1.</li>
+        </ol>
+      </details>
     </div>
   );
 }
