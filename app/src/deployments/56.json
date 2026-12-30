@@ -8,7 +8,26 @@
   "deployTx": "0xf3538d1920885f24782a6707beae184164126d47032d978bd9c0a58a483f723c",
   "deployedAt": "2026-12-28T21:21:03.000Z",
   "pots": [],
-  "evidence": [],
+  "evidence": [
+    {
+      "kind": "zcash-tx",
+      "ref": "723d560ccfb11e0a21e05a4f5df338bd8943ae352385ecdd1613476569dd3483",
+      "label": "ZEC leaves the shielded pool for the swap",
+      "note": "No public sender: the transaction has no transparent inputs"
+    },
+    {
+      "kind": "swap",
+      "ref": "t1h7damkkbJg8KhBzb3ncEecKbF3pB9jKGX",
+      "label": "The swap turns it into exactly 5 USDT",
+      "note": "0.00581474 ZEC in"
+    },
+    {
+      "kind": "bsc-tx",
+      "ref": "0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71",
+      "label": "The fund counts the $5, credited to a one-time key",
+      "note": "Our relayer paid the BNB fee"
+    }
+  ],
   "verifiedOn": [
     "sourcify"
   ]

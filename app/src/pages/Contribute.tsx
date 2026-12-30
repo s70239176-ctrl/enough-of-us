@@ -66,7 +66,7 @@ function TierPicker({ value, onChange }: { value: TierUsd | null; onChange: (t: 
       </div>
       <p className="hint">
         Everyone pays one of three amounts, so yours looks like other people’s. The cost of the swap is already in the ZEC
-        price, and any ZEC not needed comes back to you.
+        price. If a few cents go unused, the swap service keeps them when sending them back would cost more.
       </p>
     </fieldset>
   );

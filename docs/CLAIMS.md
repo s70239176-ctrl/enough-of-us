@@ -2,16 +2,16 @@
 
 Each row links the line of code that makes the claim true and the test or check behind it. `npm run check:docs` (in `app/`) fails if a linked line moves or a named test disappears.
 
-"Mainnet" says whether the claim has been shown with a real transaction on BNB Chain. The contracts went live on 28 Dec 2026 ([transaction](https://bscscan.com/tx/0xf3538d1920885f24782a6707beae184164126d47032d978bd9c0a58a483f723c)). The first demo fund opened on 30 Dec, but no money has reached it yet, so claims about money still say "Not yet".
+"Mainnet" says whether the claim has been shown with a real transaction on BNB Chain. The contracts went live on 28 Dec 2026 ([transaction](https://bscscan.com/tx/0xf3538d1920885f24782a6707beae184164126d47032d978bd9c0a58a483f723c)). The first real contribution arrived on 30 Dec. No refund or payout has happened there yet, so those claims still say "Not yet".
 
 | # | Claim | Code | Proof | Mainnet |
 |---|---|---|---|---|
-| 1 | With NoirWallet, a contribution is always paid from the shielded pool | [`fundingSource: 'shielded' })`](../app/src/lib/zcashWallet.ts#L80) | [`always pays from the shielded pool`](../app/src/lib/zcashWallet.test.ts#L77) | Not yet |
+| 1 | With NoirWallet, a contribution is always paid from the shielded pool | [`fundingSource: 'shielded' })`](../app/src/lib/zcashWallet.ts#L80) | [`always pays from the shielded pool`](../app/src/lib/zcashWallet.test.ts#L77) | [Paid with no public sender](https://zecblock.com/tx/723d560ccfb11e0a21e05a4f5df338bd8943ae352385ecdd1613476569dd3483) |
 | 2 | Any other Zcash wallet can pay by QR code (ZIP-321) | [`export function paymentRequestUri`](../app/src/lib/zcashWallet.ts#L24) | [`builds a ZIP-321 URI any wallet can scan`](../app/src/lib/zcashWallet.test.ts#L46) | Not yet |
 | 3 | Return addresses that are public, or that a swap can't pay, are refused | [`if (!info.shielded)`](../app/src/lib/zcash.ts#L387) | [`gives the contributor a clear verdict`](../app/src/lib/zcash.test.ts#L203) | Not needed |
 | 4 | Address checks follow the official ZIP-316 test vectors | [`export function decodeUnifiedAddress`](../app/src/lib/zcash.ts#L251) | [`re-encodes each vector to the identical string`](../app/src/lib/zcash.test.ts#L122) | Not needed |
 | 5 | You're warned if your ZEC arrived in the last 24 hours (NoirWallet only) | [`export function latestRecentArrival`](../app/src/lib/zcashWallet.ts#L52) | [`finds the latest incoming payment within 24 hours`](../app/src/lib/zcashWallet.test.ts#L53) | Not needed |
-| 6 | Exactly $5, $10 or $25 arrives, whatever the swap costs | [`swapType: 'EXACT_OUTPUT'`](../app/src/lib/oneclick.ts#L181) | [`quotes a $5 contribution`](../app/src/lib/oneclick.live.test.ts#L26), against the live service | Not yet |
+| 6 | Exactly $5, $10 or $25 arrives, whatever the swap costs | [`swapType: 'EXACT_OUTPUT'`](../app/src/lib/oneclick.ts#L181) | [`quotes a $5 contribution`](../app/src/lib/oneclick.live.test.ts#L26), against the live service | [Exactly 5 USDT](https://bscscan.com/tx/0x9c99c3999ab658faf064641c0e846f32726ac3b6da2a3e86f7734f0f8bccc13a) |
 | 7 | A refund goes back to ZEC at a shielded address | [`swapType: 'EXACT_INPUT'`](../app/src/lib/oneclick.ts#L209) | [`quotes a $5 refund`](../app/src/lib/oneclick.live.test.ts#L42), against the live service | Not yet |
 | 8 | No server of ours is sent a Zcash address | [`fetchImpl(`](../app/src/lib/oneclick.ts#L139) runs in the browser | The relayer accepts only [`type RelayRequest =`](../app/src/lib/relay.ts#L11), which has no Zcash field. (A refund's address is still public in the swap explorer) | Not needed |
 | 9 | A fund can't exist unless its payee signed its exact terms | [`function _isPayeeSignature`](../contracts/src/PotFactory.sol#L146) | `test_createPot_rejectsSignatureFromSomeoneElse`, `test_createPot_rejectsAnyChangedTerm` | Not yet |
@@ -19,11 +19,11 @@ Each row links the line of code that makes the claim true and the test or check 
 | 11 | If the goal is missed, everyone can take their money back | [`status() == Status.Failed`](../contracts/src/Pot.sol#L281) | `test_refund_everyoneGetsTheirMoneyBackWhenTheGoalIsMissed` | Not yet |
 | 12 | Whoever delivers a refund can't redirect it | [`signature) != slip`](../contracts/src/Pot.sol#L241) | `test_refund_relayerCannotRedirectTheMoney` | Not yet |
 | 13 | Nobody can block a refund by sending dust | [`if (amount > owed)`](../contracts/src/Pot.sol#L246) | `test_refund_dustCannotBlockASignedRefund` | Not yet |
-| 14 | The fund stores no names and no payers' addresses, only one-time keys | [`struct LedgerEntry`](../contracts/src/Pot.sol#L55) | `test_ledger_recordsEveryMovementWithoutNames` | Not yet |
-| 15 | Contributors never need BNB | [`async function relay(`](../app/server/relay.ts#L54) | `npm run e2e`: "the contributor's key never held BNB or sent a transaction" | Not yet |
+| 14 | The fund stores no names and no payers' addresses, only one-time keys | [`struct LedgerEntry`](../contracts/src/Pot.sol#L55) | `test_ledger_recordsEveryMovementWithoutNames` | [A contribution, credited to a one-time key](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71) |
+| 15 | Contributors never need BNB | [`async function relay(`](../app/server/relay.ts#L54) | `npm run e2e`: "the contributor's key never held BNB or sent a transaction" | [Our relayer paid the fee](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71) (contribution only) |
 | 16 | The contracts have no owner and can't be upgraded | [`constructor(IERC20 token`](../contracts/src/PotFactory.sol#L71) sets every value once | No function in `contracts/src` checks for an owner or changes the terms | [Verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d) |
 | 17 | Funds are capped at $100 | [`100e18`](../contracts/script/Deploy.s.sol#L35) | `test_deploy_setsTheTokenAndTheSmallGoalLimits`, `test_createPot_goalBounds` | Read from the live factory on 28 Dec 2026: `MAX_GOAL` is 100 USDT |
-| 18 | It works with the real USDT contract | [`BSC_USDT =`](../contracts/script/Deploy.s.sol#L15) | `test_fork_goalMet_payeeIsPaidInRealUsdt` | Not yet |
+| 18 | It works with the real USDT contract | [`BSC_USDT =`](../contracts/script/Deploy.s.sol#L15) | `test_fork_goalMet_payeeIsPaidInRealUsdt` | [$5 of real USDT](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71) (contribution only) |
 | 19 | Anyone can put seven requests to a fund's contract without sending them; it refuses the six that cheat and accepts the honest one | [`async tryCall(call, from)`](../app/src/backend/chain.ts#L216), [`export function attemptsFor`](../app/src/lib/attempts.ts#L110) | `npm run e2e`: "Try to cheat this fund" is refused while a fund is open, after a payout and after a missed goal | Not yet |
 | 20 | A network failure is never shown as a refusal | [`if (name) return { accepted: false`](../app/src/backend/chain.ts#L224) | [`instead of calling it a refusal`](../app/src/backend/chain.test.ts#L50) | Not needed |
 | 21 | Anyone can release a fund that met its goal, with no wallet | [`export function useRelease`](../app/src/hooks.ts#L84) | `npm run e2e`: "anyone can release, and only the payee is paid" | Not yet |
@@ -40,6 +40,8 @@ Each row links the line of code that makes the claim true and the test or check 
 | A $5 contribution costs $5.07 of ZEC, and its refund returns $4.76 | 1Click dry quotes, 22 Dec 2026, 15:54 UTC. For $10: $10.13 and $9.72. For $25: $25.32 and $24.60 |
 | About 8 minutes in, about 2.5 minutes back | 1Click's own estimates in the same quotes: 460 and 152 seconds |
 | Two swaps cost about 6%, 4% and 3% | ZEC returned divided by ZEC paid, for $5, $10 and $25: 93.9%, 95.9%, 97.1% |
+| First real contribution: 0.00581474 ZEC ($5.08) paid, $5 counted 4 minutes 5 seconds after Zcash mined it | [Zcash](https://zecblock.com/tx/723d560ccfb11e0a21e05a4f5df338bd8943ae352385ecdd1613476569dd3483) at 01:34:52 UTC and [BNB Chain](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71) at 01:38:57 UTC on 30 Dec 2026. The dollar value is 1Click's |
+| Moving it into the fund cost our relayer 0.0000135 BNB, under a cent | The same transaction: 270,531 gas at 0.05 gwei |
 | 24 end-to-end checks | `npm run e2e` |
 | 20,480 random calls per invariant run | `forge test --match-path "contracts/test/invariant/*"` |
 

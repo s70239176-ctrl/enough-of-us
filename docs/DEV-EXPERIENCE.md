@@ -1,6 +1,6 @@
 # What it was like to build on this stack
 
-Notes for the NoirWallet, NEAR Intents and BNB Chain teams, from building Enough of Us in December 2026. Our first try at a mainnet payment, on 30 Dec 2026, was cancelled by the wallet before it reached the chain, so this mostly covers integration, not live use.
+Notes for the NoirWallet, NEAR Intents and BNB Chain teams, from building Enough of Us in December 2026. It's mostly about integration. We've made one real payment so far, on 30 Dec 2026: the wallet cancelled the first try before it reached the chain, and the second took about four minutes.
 
 ## NoirWallet's Zcash Wallet Adapter (`@rhea-finance/zcash-wallet-adapter` 0.2.13)
 

@@ -64,9 +64,9 @@ export const bscscan = {
   address: (address: string) => `https://bscscan.com/address/${address}`,
 };
 
-/** A public Zcash block explorer; URL format checked 22 Dec 2026. */
+/** A public Zcash block explorer; URL format checked 30 Dec 2026. */
 export const zcashExplorer = {
-  tx: (txid: string) => `https://mainnet.zcashexplorer.app/transactions/${txid}`,
+  tx: (txid: string) => `https://zecblock.com/tx/${txid}`,
 };
 
 /** NEAR Intents' public explorer: one page per swap, keyed by deposit address (checked 22 Dec 2026). */

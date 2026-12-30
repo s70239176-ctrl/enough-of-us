@@ -41,7 +41,7 @@ flowchart LR
 ## A contribution
 
 1. The browser makes a key, the **return slip**, and works out the slip's forwarder address with CREATE2. Nothing is deployed yet; the address can already receive USDT.
-2. It asks 1Click for an exact-output quote: precisely $5, $10 or $25 of USDT to that forwarder, with any unused ZEC returned to a fresh shielded address.
+2. It asks 1Click for an exact-output quote: precisely $5, $10 or $25 of USDT to that forwarder, with unused ZEC returned to a fresh shielded address. (If that's worth less than 1Click's fee to send it back, 0.00032 ZEC on 30 Dec 2026, it isn't returned.)
 3. The contributor saves the slip, then pays the quoted ZEC from their shielded balance.
 4. When the USDT lands, the relayer calls [`function sweep(`](../contracts/src/Pot.sol#L178). The fund deploys the forwarder, pulls the money in, credits the slip and adds a ledger line.
 

@@ -4,7 +4,7 @@
 
 BNB Chain holds the money as USDT, in a fund that can only ever pay one payee, who signed its terms. The claim to your refund is a one-time key in your browser, not your name. In live quotes on 22 Dec 2026, a $5 contribution cost $5.07 of ZEC and **its refund returned $4.76**.
 
-> **Status, 30 Dec 2026:** the contracts are [on BNB Chain mainnet](https://bscscan.com/address/0x19df62F76038472cf186BC83a9D945f8c267225d), with [verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d). The first demo fund has opened, but no money has reached it yet. The site has practice money to try.
+> **Status, 30 Dec 2026:** the contracts are [on BNB Chain mainnet](https://bscscan.com/address/0x19df62F76038472cf186BC83a9D945f8c267225d), with [verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d). The first real contribution: [shielded ZEC](https://zecblock.com/tx/723d560ccfb11e0a21e05a4f5df338bd8943ae352385ecdd1613476569dd3483) became [$5 in a fund](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71). The site has practice money to try.
 
 **[Open the site](https://enough-of-us.vercel.app)** · **Judges:** [three-minute route](docs/JUDGES.md) · [every claim and its proof](docs/CLAIMS.md) · [what we tried, dropped and got wrong](docs/DECISIONS.md)
 
@@ -70,7 +70,7 @@ ZEC becomes USDT at work on BNB Chain, and the same contracts suit any group fun
 - [x] Accessible demo and run instructions: [the site](https://enough-of-us.vercel.app) and [docs/LOCAL.md](docs/LOCAL.md)
 - [x] Repository with setup and integration instructions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [x] The problem, the ZEC use case and its value to BNB Chain: above
-- [ ] A verifiable end-to-end flow on BNB Chain, with transaction hashes: after deployment
+- [ ] A verifiable end-to-end flow on BNB Chain, with transaction hashes: paid in, refund due 31 Dec
 
 ## What this doesn't do
 
