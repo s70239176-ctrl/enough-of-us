@@ -37,6 +37,10 @@ export interface PotSummary {
   ledgerLength: number;
 }
 
+/** A missed fund that has given back everything it held. */
+export const allRefunded = (p: Pick<PotSummary, 'status' | 'refundedTotal' | 'balance'>) =>
+  p.status === 'failed' && p.refundedTotal > 0n && p.balance === 0n;
+
 export interface SlipPosition {
   credited: bigint;
   late: bigint;

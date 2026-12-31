@@ -2,7 +2,7 @@
 
 Enough of Us is a fund that can refund you without knowing who you are. You pay from shielded ZEC, BNB Chain holds the money for one signed payee, and if the goal is missed your share comes back to a fresh shielded address.
 
-> **30 Dec 2026: the contracts are on BNB Chain mainnet. The first real contribution arrived today: [shielded ZEC](https://zecblock.com/tx/723d560ccfb11e0a21e05a4f5df338bd8943ae352385ecdd1613476569dd3483) became [$5 in a demo fund](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71). Its refund is due on 31 Dec.** Check the [address](https://bscscan.com/address/0x19df62F76038472cf186BC83a9D945f8c267225d) and the [verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d). This route uses practice money. Real payments are listed on the site's Proof page.
+> **It has run with real money.** On 30 and 31 Dec 2026, [shielded ZEC](https://zecblock.com/tx/723d560ccfb11e0a21e05a4f5df338bd8943ae352385ecdd1613476569dd3483) became [$5 in a fund](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71) on BNB Chain mainnet. The fund missed its goal and [gave it back](https://bscscan.com/tx/0xdfb82bf2be7c9cae0d45fed18e5e9e4915326099a71765189c69247d52b98c7a), and it landed as [shielded ZEC](https://zecblock.com/tx/58ccece4f04c4f4b31a1517f4c367c4a7ffd9cb0f1edd739cfde319bbd35f7dc). It was our own money. See [that fund](https://enough-of-us.vercel.app/#/fund/0xe0000196cD46344789AF1000C7C08Dc074e7a9BB), the [contracts](https://bscscan.com/address/0x19df62F76038472cf186BC83a9D945f8c267225d) and the [verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d). The route below uses practice money, so you can see both endings in three minutes.
 
 ## The route (no wallet, no money)
 
@@ -21,7 +21,11 @@ Open **[enough-of-us.vercel.app](https://enough-of-us.vercel.app)**. It runs in 
 
 ## Now ask the real contracts
 
-Practice mode checks a copy of the contract's rules in your browser. This puts the same questions to the contracts themselves, on a private copy of BNB Chain with the real USDT contract. You need Node 22.12 or newer and [Foundry](https://getfoundry.sh).
+Practice mode checks a copy of the contract's rules. These ask the contracts themselves.
+
+**In your browser:** open [the fund that was refunded](https://enough-of-us.vercel.app/#/fund/0xe0000196cD46344789AF1000C7C08Dc074e7a9BB/cheat) and press **Try all 7**. The mainnet contract answers. Nothing is sent and it costs nothing.
+
+**On your computer:** run the same contracts on a private copy of BNB Chain with the real USDT contract, and see both endings. You need Node 22.12 or newer and [Foundry](https://getfoundry.sh).
 
 ```
 git submodule update --init --recursive
@@ -37,8 +41,8 @@ Open `http://localhost:5174`. One fund is open, one has met its goal and can be 
 
 | Criterion | What to look at | What proves it | What's missing |
 |---|---|---|---|
-| **Functionality** | Both endings, in the route above | `npm run e2e`; [59 unit and fuzz tests, 5 invariants](SECURITY.md#what-we-prove) | A real refund and a real payout on mainnet |
-| **Practical ZEC adoption** | Contributing from the shielded pool, and refunds that return to it | [Claims 1 to 8](CLAIMS.md), including live quotes from the swap service, and [a real shielded payment](https://zecblock.com/tx/723d560ccfb11e0a21e05a4f5df338bd8943ae352385ecdd1613476569dd3483) | A real refund to a shielded address |
+| **Functionality** | Both endings, in the route above | `npm run e2e`; [59 unit and fuzz tests, 5 invariants](SECURITY.md#what-we-prove) | A real payout on mainnet. The refund is done |
+| **Practical ZEC adoption** | Contributing from the shielded pool, and refunds that return to it | [Claims 1 to 8](CLAIMS.md), including live quotes from the swap service, and a real [shielded payment](https://zecblock.com/tx/723d560ccfb11e0a21e05a4f5df338bd8943ae352385ecdd1613476569dd3483) and [shielded refund](https://zecblock.com/tx/58ccece4f04c4f4b31a1517f4c367c4a7ffd9cb0f1edd739cfde319bbd35f7dc) | The same from someone outside the project |
 | **Value to BNB Chain** | "Try to cheat this fund": a promise only a contract can keep | [Claims 9 to 21](CLAIMS.md) | A mainnet fund that pays its payee |
 | **User experience** | No account, no BNB and no wallet to try it. Contributors need only a Zcash wallet | Every failure in "Make something go wrong" ends with the money accounted for. Clicked through at four screen sizes | A timed run by someone outside the project |
 | **Adoption potential** | People who hold ZEC [asked to give shielded](https://forum.zcashcommunity.com/t/grant-proposal-using-zcash-in-an-internet-freedom-crowdfunding-campaign/55538/10) to a round with 580 donors, which couldn't offer it | The organiser's own post. We have no connection to the Tor Project | Outside users |

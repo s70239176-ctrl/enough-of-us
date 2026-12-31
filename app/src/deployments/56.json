@@ -7,7 +7,13 @@
   "deployBlock": 142054967,
   "deployTx": "0xf3538d1920885f24782a6707beae184164126d47032d978bd9c0a58a483f723c",
   "deployedAt": "2026-12-28T21:21:03.000Z",
-  "pots": [],
+  "pots": [
+    {
+      "address": "0xe0000196cD46344789AF1000C7C08Dc074e7a9BB",
+      "label": "Demo: missed its goal, refunded",
+      "story": "Our own $5, paid in from shielded ZEC on 30 December and returned as shielded ZEC on 31 December."
+    }
+  ],
   "evidence": [
     {
       "kind": "zcash-tx",
@@ -26,6 +32,24 @@
       "ref": "0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71",
       "label": "The fund counts the $5, credited to a one-time key",
       "note": "Our relayer paid the BNB fee"
+    },
+    {
+      "kind": "bsc-tx",
+      "ref": "0xdfb82bf2be7c9cae0d45fed18e5e9e4915326099a71765189c69247d52b98c7a",
+      "label": "The goal was missed, so the fund returns all $5",
+      "note": "Signed by the return slip, sent by our relayer"
+    },
+    {
+      "kind": "swap",
+      "ref": "0x9709f8274ee90e6B5216113F12c15aCdd13aB4E0",
+      "label": "The swap turns 5 USDT back into ZEC",
+      "note": "Sent to a new shielded address"
+    },
+    {
+      "kind": "zcash-tx",
+      "ref": "58ccece4f04c4f4b31a1517f4c367c4a7ffd9cb0f1edd739cfde319bbd35f7dc",
+      "label": "The refund enters the shielded pool",
+      "note": "0.00454147 ZEC, 2 minutes 9 seconds after the fund paid it out"
     }
   ],
   "verifiedOn": [

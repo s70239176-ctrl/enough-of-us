@@ -184,8 +184,8 @@ const STATUS_TEXT: Record<PotStatus, string> = {
   failed: 'Goal missed, refunds open',
 };
 
-export function StatusLabel({ status }: { status: PotStatus }) {
-  return <span className={`status status-${status}`}>{STATUS_TEXT[status]}</span>;
+export function StatusLabel({ status, refunded = false }: { status: PotStatus; refunded?: boolean }) {
+  return <span className={`status status-${status}`}>{refunded ? 'Goal missed, all refunded' : STATUS_TEXT[status]}</span>;
 }
 
 /**

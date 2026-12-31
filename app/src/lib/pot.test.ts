@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTRIBUTION_CUTOFF_SECONDS, FUND_DURATIONS } from './constants';
-import { contributionWindow, progress } from './pot';
+import { allRefunded, contributionWindow, progress } from './pot';
 
 const NOW = 1_800_000_000;
 
@@ -30,5 +30,17 @@ describe('progress', () => {
     expect(progress({ raised: 35n, goal: 60n })).toBeCloseTo(0.583, 3);
     expect(progress({ raised: 85n, goal: 60n })).toBe(1);
     expect(progress({ raised: 1n, goal: 0n })).toBe(0);
+  });
+});
+
+describe('a missed fund that has paid everyone back', () => {
+  it('counts only once nothing is left to take', () => {
+    expect(allRefunded({ status: 'failed', refundedTotal: 5n, balance: 0n })).toBe(true);
+    expect(allRefunded({ status: 'failed', refundedTotal: 5n, balance: 5n })).toBe(false);
+  });
+
+  it('is not claimed for a fund nobody paid into, or one that paid its payee', () => {
+    expect(allRefunded({ status: 'failed', refundedTotal: 0n, balance: 0n })).toBe(false);
+    expect(allRefunded({ status: 'released', refundedTotal: 5n, balance: 0n })).toBe(false);
   });
 });

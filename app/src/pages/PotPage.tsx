@@ -8,7 +8,7 @@ import { Seal, Strip } from '../engraving';
 import { RaisedChart } from '../figures';
 import { friendlyError, useApp, useAsync, useBackendVersion, useNow, useRelease } from '../hooks';
 import { formatDateTime, formatTimeLeft, formatUsd, formatUsdShort, shortHex } from '../lib/format';
-import { contributionWindow } from '../lib/pot';
+import { allRefunded, contributionWindow } from '../lib/pot';
 
 export function PotPage({ address, cheat = false }: { address: Address; cheat?: boolean }) {
   const { backend, practice } = useApp();
@@ -55,7 +55,7 @@ export function PotPage({ address, cheat = false }: { address: Address; cheat?: 
           <Seal address={address} size={116} draw />
           <div>
             <p className="fund-meta">
-              <StatusLabel status={p.status} />
+              <StatusLabel status={p.status} refunded={allRefunded(p)} />
               {backend.mode !== 'live' && <span>{practice ? 'Practice fund' : 'Local test fund'}</span>}
               {potUrl ? <ExternalLink href={potUrl}>{shortHex(address)}</ExternalLink> : <code>{shortHex(address)}</code>}
             </p>
@@ -100,7 +100,11 @@ export function PotPage({ address, cheat = false }: { address: Address; cheat?: 
             )}
             {p.status === 'failed' && (
               <>
-                <p className="panel-note">Everyone who contributed can take their money back with their return slip.</p>
+                <p className="panel-note">
+                  {allRefunded(p)
+                    ? 'Every dollar this fund held has gone back to its contributors.'
+                    : 'Everyone who contributed can take their money back with their return slip.'}
+                </p>
                 <div className="actions">
                   <Link to={{ page: 'slips' }} className="button button-primary button-wide">
                     {unrefunded > 0 ? `Take back mine (${unrefunded} slip${unrefunded === 1 ? '' : 's'} here)` : 'Open my slips'}

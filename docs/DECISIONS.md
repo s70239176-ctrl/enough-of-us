@@ -37,7 +37,7 @@ Each was found before anyone else used the site, and nobody lost money.
 | 30 Dec 2026 | The site called older Sapling (`zs1`) addresses fine for refunds. Since this month's Zcash upgrade no swap can pay them, so the refund would have stopped with an unexplained error | It accepts only `u1` addresses the swap service can pay, and says what to use instead. A live test asks the service about each kind |
 | 30 Dec 2026 | Our first real payment was cancelled by the wallet before it left. The page said "Waiting for your ZEC to arrive" for about 20 minutes and offered no way on | After five minutes it says the payment hasn't been seen, what to look for in the wallet, and offers to pay again with the same slip |
 | 30 Dec 2026 | The site promised that any ZEC the swap didn't need would come back. About 5 cents of our payment didn't, because 1Click's fee to return it is higher | The page says small leftovers are kept |
-| 31 Dec 2026 | The site never said that a refund follows the dollar. ZEC rose about 11% in the day after our first payment, so its refund will bring back fewer ZEC | The page says so before you pay and before you take a refund |
+| 31 Dec 2026 | The site never said that a refund follows the dollar. ZEC rose 18% between our first payment and its refund, so 0.0058 ZEC went in and 0.0045 came back | The page says so before you pay and before you take a refund |
 
 The last three came from our own first payments with real ZEC, and the one before them from working out how to buy that ZEC. The two before those turned up while checking the site against the live contracts, and the four before those turned up while building "Make something go wrong", which is the reason to build such a thing.
 
@@ -51,3 +51,4 @@ A rule that came out of the same habit: "Try to cheat this fund" accepts only an
 | 27 Dec 2026 | First commits. The swap service refuses a hidden swap without a partner key |
 | 28 Dec 2026 | Repository made public. "Try to cheat this fund" and "Release a payout yourself" added. The pitch now leads with the refund. "Make something go wrong" added, and four bugs it exposed fixed. Site online. Contracts deployed to BNB Chain mainnet and their source verified |
 | 30 Dec 2026 | Address check updated for this month's Zcash upgrade. First real fund opened. The first real payment was cancelled by the wallet and never reached the chain. The second worked: shielded ZEC became $5 in a fund in about four minutes. We struggled to find where Noir Wallet makes a new address, so the page now says |
+| 31 Dec 2026 | First real refund. The fund missed its goal, and the $5 went back as shielded ZEC about two minutes after we asked. Asked to cheat, the mainnet contract refused all six attempts |

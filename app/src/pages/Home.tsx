@@ -7,6 +7,7 @@ import { DonorListComparison, MoneyRoute, RedactedRecord } from '../figures';
 import { useApp, useAsync, useBackendVersion, useNow, useRelease } from '../hooks';
 import { MEASURED_COSTS } from '../lib/constants';
 import { formatTimeLeft, formatUsd, formatUsdShort, shortHex } from '../lib/format';
+import { allRefunded } from '../lib/pot';
 import { href } from '../router';
 
 function useFund(backend: Backend, address: Address) {
@@ -41,7 +42,7 @@ function HeroStatement({ backend, address }: { backend: Backend; address: Addres
               </h2>
               <p>
                 <code>{shortHex(address)}</code>
-                <span>{p.status === 'open' ? formatTimeLeft(p.deadline, now) : <StatusLabel status={p.status} />}</span>
+                <span>{p.status === 'open' ? formatTimeLeft(p.deadline, now) : <StatusLabel status={p.status} refunded={allRefunded(p)} />}</span>
               </p>
             </div>
           </header>
@@ -81,7 +82,7 @@ function RegisterEntry({ backend, fund }: { backend: Backend; fund: FeaturedPot 
           </p>
           <Tally raised={p.raised} goal={p.goal} lines={lines} />
           <p>
-            <StatusLabel status={p.status} />
+            <StatusLabel status={p.status} refunded={allRefunded(p)} />
             {p.status === 'open' && <span className="muted">{formatTimeLeft(p.deadline, now)}</span>}
             {result && 'hash' in result && result.hash && <TxLink backend={backend} hash={result.hash} label="Transaction" />}
           </p>
@@ -232,7 +233,9 @@ export function Home() {
             <p>
               {pots.data?.length === 0 && !practice
                 ? `${backend.unavailableReason ?? 'No live fund is open yet.'} Until then, these use practice money and work the same way.`
-                : 'For tenants, workers and communities who need a lawyer, where nobody wants to go first.'}
+                : practice
+                  ? 'For tenants, workers and communities who need a lawyer, where nobody wants to go first.'
+                  : 'Demos we set up ourselves, with real money on BNB Chain. None is a real legal case.'}
             </p>
           </header>
           {pots.loading && !pots.data && <Loading />}
@@ -275,8 +278,8 @@ export function Home() {
               </tbody>
             </table>
             <p className="footnote">
-              All of it is the cost of swapping between ZEC and dollars, from live NEAR Intents quotes on 22 December 2026. We
-              add no fee. You see today’s price before you pay.
+              All of it is the cost of swapping between ZEC and dollars, from live NEAR Intents quotes on 22 December 2026. Our
+              own first $5 cost $5.08 and returned $4.69. We add no fee. You see today’s price before you pay.
             </p>
           </div>
           <div>
