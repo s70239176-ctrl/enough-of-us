@@ -34,7 +34,7 @@ import { createRelayer } from '../server/relay';
 import type { Deployment } from '../src/deployments';
 import { potAbi, potFactoryAbi } from '../src/lib/abi.generated';
 import { BSC_PUBLIC_RPCS } from '../src/lib/chains';
-import { BSC_USDT, MAX_GOAL_USD, MIN_GOAL_USD, MIN_RELAYED_SWEEP_USD, USDT_DECIMALS } from '../src/lib/constants';
+import { BSC_USDT, MAX_GOAL_USD, MIN_GOAL_USD, MIN_RELAYED_USD, USDT_DECIMALS } from '../src/lib/constants';
 import { type PotParams, createPotTypedData, predictPot } from '../src/lib/eip712';
 import { OneClickClient } from '../src/lib/oneclick';
 import { describeDeployment } from './deployment';
@@ -161,7 +161,7 @@ export async function startLocalStack(ports = { rpc: 28545, oneClick: 28787, rel
             maxGasPriceWei: parseGwei('10'),
           }),
           reportDeposit: (d) => new OneClickClient({ baseUrl: oneClick.url }).submitDeposit(d.txHash, d.depositAddress).then(() => undefined),
-          minSweep: usdt(MIN_RELAYED_SWEEP_USD),
+          minAmount: usdt(MIN_RELAYED_USD),
         }),
       ),
     );

@@ -295,12 +295,13 @@ export function Home() {
               </div>
               <div>
                 <dt>Judge a cause</dt>
-                <dd>The payee’s signature proves who gets the money, not that the story is true.</dd>
+                <dd>The payee’s signature proves who gets the money, not that the story is true. A payee can also add their own money to
+                  reach the goal.</dd>
               </div>
               <div>
                 <dt>Come with an audit</dt>
                 <dd>
-                  So funds are capped at $100.{' '}
+                  So no goal can be over $100.{' '}
                   <a href="#/proof">{deployment ? 'See every contract and transaction' : 'See how the contracts are checked'}</a>
                 </dd>
               </div>

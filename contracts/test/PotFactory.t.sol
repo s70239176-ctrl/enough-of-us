@@ -188,6 +188,8 @@ contract PotFactoryTest is Base {
 
         p = _params(25 * USDT, factory.MIN_DURATION());
         factory.createPot(p, _signCreate(payeeKey, p));
+        p = _params(25 * USDT, factory.MAX_DURATION());
+        factory.createPot(p, _signCreate(payeeKey, p));
     }
 
     function test_createPot_signatureGoesStaleOnceTheDeadlineIsTooClose() public {

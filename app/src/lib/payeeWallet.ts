@@ -44,8 +44,10 @@ export async function signAndCreatePot(input: {
   factory: Address;
   payee: Address;
   params: PotParams;
+  /** Where the fund will be. */
+  pot: Address;
   onSigned?: () => void;
-}): Promise<Hex> {
+}): Promise<Hex | null> {
   if (!window.ethereum) throw new Error('No browser wallet found.');
   const wallet = createWalletClient({ chain: input.chain, transport: custom(window.ethereum) });
   const signature = await wallet.signTypedData({
@@ -53,15 +55,24 @@ export async function signAndCreatePot(input: {
     ...createPotTypedData(input.params, input.factory, input.chain.id),
   });
   input.onSigned?.();
-  const hash = await wallet.writeContract({
-    account: input.payee,
-    address: input.factory,
-    abi: potFactoryAbi,
-    functionName: 'createPot',
-    args: [input.params, signature],
-  });
   const client = createPublicClient({ chain: input.chain, transport: http(input.rpcUrl) });
-  const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000 });
-  if (receipt.status !== 'success') throw new Error('Opening the fund failed on-chain.');
-  return hash;
+  try {
+    const hash = await wallet.writeContract({
+      account: input.payee,
+      address: input.factory,
+      abi: potFactoryAbi,
+      functionName: 'createPot',
+      args: [input.params, signature],
+    });
+    const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000 });
+    if (receipt.status !== 'success') throw new Error('Opening the fund failed on-chain.');
+    return hash;
+  } catch (error) {
+    // Anyone who sees the signed terms may submit them first. That opens the very same fund, so it isn't a failure.
+    const opened = await client
+      .readContract({ address: input.factory, abi: potFactoryAbi, functionName: 'isPot', args: [input.pot] })
+      .catch(() => false);
+    if (opened) return null;
+    throw error;
+  }
 }

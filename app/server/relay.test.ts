@@ -37,7 +37,7 @@ function setup(overrides: Partial<RelayerChain> = {}) {
   const chain = { ...fake, ...overrides } as typeof fake;
   const reportDeposit = vi.fn(async () => {});
   const lines: string[] = [];
-  const handle = createRelayer({ chain, reportDeposit, minSweep: USDT, log: (l) => lines.push(l) });
+  const handle = createRelayer({ chain, reportDeposit, minAmount: USDT, log: (l) => lines.push(l) });
   const post = async (request: RelayRequest | string) => {
     const body = typeof request === 'string' ? request : encodeRelayRequest(request);
     const response = await handle(new Request('http://relayer.test/api/relay', { method: 'POST', body }));
@@ -83,6 +83,15 @@ describe('relayer', () => {
     const result = await post({ action: 'sweep', pot: POT, slip: SLIP });
     expect(result.status).toBe(409);
     expect(result.body.error).toMatch(reason);
+    expect(chain.send).not.toHaveBeenCalled();
+  });
+
+  it('refuses a refund too small to be worth its gas, before touching the chain', async () => {
+    const { chain, post } = setup();
+    const result = await post({ ...refund, amount: USDT - 1n });
+    expect(result.status).toBe(409);
+    expect(result.body.error).toMatch(/too small/);
+    expect(chain.simulate).not.toHaveBeenCalled();
     expect(chain.send).not.toHaveBeenCalled();
   });
 

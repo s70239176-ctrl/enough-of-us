@@ -75,12 +75,12 @@ ZEC becomes USDT at work on BNB Chain, and the same contracts suit any group fun
 ## What this doesn't do
 
 - **It doesn't hide everything.** Each amount and time is public. The swap service's public explorer shows the address your ZEC returns to, so every payment needs a fresh one; the page refuses any it knows you've used.
-- **It counts money, not people.** One person can pay twice.
-- **It can't replace a lost slip.** Lose the slip and you lose the refund.
-- **It isn't audited.** Funds are capped at $100.
+- **It counts money, not people.** One person can pay twice, and a payee can top up their own fund.
+- **It can't replace a lost slip.** Lose it and you lose the refund.
+- **It isn't audited,** only [self-reviewed](docs/REVIEW.md). Goals stop at $100.
 - **Refunds cost a little, and follow the dollar.** The swaps cost 8% of our real $5; quotes say 4% of $10 and 3% of $25. If ZEC rises meanwhile, you get fewer back. Ours rose 18%.
 
-The full list, and what each party can see, is in [docs/SECURITY.md](docs/SECURITY.md).
+Full list: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## What's next
 
@@ -97,6 +97,7 @@ The full list, and what each party can see, is in [docs/SECURITY.md](docs/SECURI
 - [What we tried, dropped and got wrong](docs/DECISIONS.md)
 - [Architecture and design decisions](docs/ARCHITECTURE.md)
 - [Security: what we prove, what we found, what's left](docs/SECURITY.md)
+- [Our own review of the contracts](docs/REVIEW.md)
 - [Deploying and recording a deployment](docs/DEPLOYMENTS.md)
 - [Running every check locally](docs/LOCAL.md)
 - [What it was like to build on NoirWallet, 1Click and BNB Chain](docs/DEV-EXPERIENCE.md)

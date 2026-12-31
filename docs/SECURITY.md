@@ -1,6 +1,6 @@
 # Security and privacy
 
-The contracts are **unaudited**. Goals are capped at $100 in the factory itself ([`MAX_GOAL`](../contracts/src/PotFactory.sol#L44)), and nobody can raise the cap: there is no owner, no admin and no upgrade path.
+The contracts are **unaudited**. Nobody outside the project has reviewed them; [our own review](REVIEW.md) of 31 December 2026 lists what we checked and found. Goals are capped at $100 in the factory itself ([`MAX_GOAL`](../contracts/src/PotFactory.sol#L44)), and nobody can raise the cap: there is no owner, no admin and no upgrade path.
 
 ## Who you trust, and for what
 
@@ -29,9 +29,11 @@ Coverage of `contracts/src` is 100% of lines, statements, branches and functions
 | A refund signature works once, on one fund, before it expires | `test_refund_signatureCannotBeReplayed_evenAfterMoneyReturns`, `test_refund_signatureForOnePotIsUselessOnAnother`, `test_refund_expiredSignatureIsVoid` |
 | A refund can't exceed what the slip is owed | `test_refund_neverMoreThanTheSlipIsOwed` |
 | Money that arrives late never goes to the payee | `test_release_neverPaysOutLateMoney` |
+| Mixing honest use with attacks, across two funds, never works and never changes what a slip is owed | `invariant_everyAttackFails`, `invariant_eachSlipIsOwedItsOwnMoney` |
+| A token that calls back mid-payment gets nowhere | `test_reentry_aSweepInsideASweepFails`, `test_reentry_aSweepInsideARefundFails` |
 | It works with the real USDT contract | `test_fork_goalMet_payeeIsPaidInRealUsdt`, `test_fork_goalMissed_slipRefundsToItsSignedDestination` |
 
-The invariant run makes 20,480 random calls. The end-to-end run repeats the attacks through the real relayer code on a mainnet fork.
+The two invariant runs make 20,480 random calls each. The end-to-end run repeats the attacks through the real relayer code on a mainnet fork.
 
 ## Problems we found in our own work
 
@@ -41,14 +43,16 @@ The invariant run makes 20,480 random calls. The end-to-end run repeats the atta
 
 **The site trusted any address in a link (fixed).** Anyone could deploy a contract that answers like one of our funds and share a link to it on our own site. The page would have shown it as real, and the contract's author could have taken whatever was paid. The site now asks our factory before it shows a fund, and again before it gives out a payment address: [`if (!ours) throw`](../app/src/backend/chain.ts#L128). We found this on the day the contracts went live, before any fund had opened.
 
+**One dollar could waste the relayer's gas (fixed).** It refused to move contributions under $1, but sent refunds of any size, and a slip may be refunded in as many parts as it likes. It now refuses those too: [`action.amount < minAmount`](../app/server/relay.ts#L66). This and four smaller faults came from [our own review](REVIEW.md).
+
 ## The relayer
 
 It exists so contributors never need BNB. It holds a little BNB for gas and nothing else.
 
-- It serves only funds made by our factory, and the site shows no others: [`chain.isPot(`](../app/server/relay.ts#L65)
-- It simulates every request first and refuses anything that would fail: [`await chain.simulate(action)`](../app/server/relay.ts#L72)
+- It serves only funds made by our factory, and the site shows no others: [`chain.isPot(`](../app/server/relay.ts#L67)
+- It simulates every request first and refuses anything that would fail: [`await chain.simulate(action)`](../app/server/relay.ts#L74)
 - It refuses to spend gas on amounts under $1, and stops if gas prices spike: [`gasPrice > config.maxGasPriceWei`](../app/server/chain.ts#L92)
-- Its log has the action, the outcome and the public transaction hash, and never an error message that might quote a request: [`Only the error's type is logged`](../app/server/relay.ts#L95)
+- Its log has the action, the outcome and the public transaction hash, and never an error message that might quote a request: [`Only the error's type is logged`](../app/server/relay.ts#L97)
 
 **Known limits.** It sees your internet address together with your slip's address. Someone willing to cycle real money through a fund could use up its gas balance. In both cases you can call the fund yourself instead: every action is open to anyone.
 
@@ -78,7 +82,11 @@ The page loads no analytics and nothing from third parties; its two typefaces ar
 - **A contribution counts only once it's moved into the fund.** The page does that when the swap lands. If you close it and come back after the deadline, your money doesn't count, but you can still take it back.
 - **Paying after the quote expires may lose the money.** That's 1Click's rule, and the pay page says so.
 - **A refund follows the dollar, not ZEC.** The fund holds USDT, so if ZEC's price rises before the refund, fewer ZEC come back; if it falls, more do. The page says so.
-- **USDT can be frozen by its issuer.** That's true of any USDT contract.
+- **A payee can top up their own fund.** They can add the last few dollars themselves and collect everything, their own money included. A met goal shows that the money is there, not how many people gave it.
+- **The $100 cap is on the goal, not the money.** The payment that reaches the goal counts in full, so a fund can end above it. All of it goes to the payee.
+- **USDT sent straight to a fund's address is stuck for good.** It belongs to no slip. The site only ever gives out a payment's own one-time address.
+- **Nobody can close a fund early,** not even its payee. Money waits for the goal or the deadline, at most 60 days away.
+- **USDT is only as good as its issuer.** The contract on BNB Chain can't freeze anyone's balance, but its owner can create more.
 - **A payee can fake a cause.** The signature proves who gets the money, not that the story is true. Funds shown on our home page are ones we set up, and demo funds are labelled as demos.
 - **The engravings help you recognise a fund or a slip; they prove nothing.** Someone could search for an address whose engraving looks similar. Check the address itself.
 - **A printed slip carries its secret.** It prints with the code and a QR code of it, so treat the paper like cash.

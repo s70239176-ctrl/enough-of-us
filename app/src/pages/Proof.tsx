@@ -253,7 +253,7 @@ export function Proof() {
         <section className="split" aria-labelledby="checks">
           <header>
             <h2 id="checks">How they’re checked</h2>
-            <p>These are our own tests, not an audit. Funds are capped at $100 while that is true.</p>
+            <p>These are our own tests, not an audit. No goal can be over $100 while that is true.</p>
           </header>
           <dl className="limits">
             {CHECKS.map(({ what, how }) => (

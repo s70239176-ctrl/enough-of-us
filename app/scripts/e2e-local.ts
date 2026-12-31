@@ -235,6 +235,8 @@ try {
     await stack.deliverUsdt(backend.forwarderOf(pot, slipAddress(slip)), 1n);
     const before = await relayerBalance();
     await assert.rejects(backend.sweep(pot, slipAddress(slip)), /too small/i);
+    const speck = { action: 'refund', pot, slip: slipAddress(slip), to: slipAddress(slip), amount: 1n, expiry: 2n ** 40n, signature: `0x${'11'.repeat(65)}` } as const;
+    await assert.rejects(sendRelay(stack.urls.relayer, speck), /too small/i);
     assert.equal(await relayerBalance(), before);
   });
   await step('its gas use is tiny', async () => {

@@ -25,12 +25,12 @@ export const MEASURED_COSTS = [
 export const MIN_GOAL_USD = 1;
 export const MAX_GOAL_USD = 100;
 /** The relayer pays gas to move at least this much; every contribution tier is well above it. */
-export const MIN_RELAYED_SWEEP_USD = 1;
+export const MIN_RELAYED_USD = 1;
 /**
  * Amounts below this are dust. Slip addresses are public, so anyone can send one a speck of USDT; the app ignores it
  * instead of letting it stand between a contributor and their refund. (1Click can't swap amounts this small anyway.)
  */
-export const DUST = BigInt(MIN_RELAYED_SWEEP_USD) * 10n ** BigInt(USDT_DECIMALS);
+export const DUST = BigInt(MIN_RELAYED_USD) * 10n ** BigInt(USDT_DECIMALS);
 
 /** NEAR Intents 1Click swap API. CORS allows any origin, so the browser calls it directly. */
 export const ONECLICK_BASE_URL = 'https://1click.chaindefuser.com';

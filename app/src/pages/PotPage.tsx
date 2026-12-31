@@ -8,7 +8,7 @@ import { Seal, Strip } from '../engraving';
 import { RaisedChart } from '../figures';
 import { friendlyError, useApp, useAsync, useBackendVersion, useNow, useRelease } from '../hooks';
 import { formatDateTime, formatTimeLeft, formatUsd, formatUsdShort, shortHex } from '../lib/format';
-import { allRefunded, contributionWindow } from '../lib/pot';
+import { allRefunded, contributionWindow, isSpeck } from '../lib/pot';
 
 export function PotPage({ address, cheat = false }: { address: Address; cheat?: boolean }) {
   const { backend, practice } = useApp();
@@ -120,7 +120,7 @@ export function PotPage({ address, cheat = false }: { address: Address; cheat?: 
               </div>
               <div>
                 <dt>Contributions</dt>
-                <dd>{p.contributionCount}</dd>
+                <dd>{ledger.data?.filter((l) => l.kind === 'contribution' && !isSpeck(l)).length ?? p.contributionCount}</dd>
               </div>
               <div>
                 <dt>Names recorded</dt>
@@ -172,7 +172,7 @@ export function PotPage({ address, cheat = false }: { address: Address; cheat?: 
             {ledger.data ? <Ledger lines={ledger.data} held={p.balance} payee={p.payee} /> : <Loading />}
             <p className="footnote">
               This is everything the fund knows. It records amounts and times and never learns who paid, so the Name column
-              stays blank. It counts money, not people.
+              stays blank. It counts money, not people, and can’t tell if some of it is the payee’s own.
             </p>
           </section>
 
@@ -204,6 +204,12 @@ export function PotPage({ address, cheat = false }: { address: Address; cheat?: 
                   <dt>Deadline</dt>
                   <dd>{formatDateTime(p.deadline)}. After a missed goal, refunds stay open for good.</dd>
                 </div>
+                {p.status === 'open' && (
+                  <div>
+                    <dt>Paying in</dt>
+                    <dd>Only with the Contribute button. USDT sent straight to the fund’s own address can never be taken out.</dd>
+                  </div>
+                )}
               </dl>
               <div className="signature">
                 <p className="signature-line">

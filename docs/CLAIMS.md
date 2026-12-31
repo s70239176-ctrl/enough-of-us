@@ -22,7 +22,7 @@ Each row links the line of code that makes the claim true and the test or check 
 | 14 | The fund stores no names and no payers' addresses, only one-time keys | [`struct LedgerEntry`](../contracts/src/Pot.sol#L55) | `test_ledger_recordsEveryMovementWithoutNames` | [A contribution, credited to a one-time key](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71) |
 | 15 | Contributors never need BNB | [`async function relay(`](../app/server/relay.ts#L54) | `npm run e2e`: "the contributor's key never held BNB or sent a transaction" | Our relayer paid both fees: [contribution](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71), [refund](https://bscscan.com/tx/0xdfb82bf2be7c9cae0d45fed18e5e9e4915326099a71765189c69247d52b98c7a) |
 | 16 | The contracts have no owner and can't be upgraded | [`constructor(IERC20 token`](../contracts/src/PotFactory.sol#L71) sets every value once | No function in `contracts/src` checks for an owner or changes the terms | [Verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d) |
-| 17 | Funds are capped at $100 | [`100e18`](../contracts/script/Deploy.s.sol#L35) | `test_deploy_setsTheTokenAndTheSmallGoalLimits`, `test_createPot_goalBounds` | Read from the live factory on 28 Dec 2026: `MAX_GOAL` is 100 USDT |
+| 17 | No goal can be over $100 | [`100e18`](../contracts/script/Deploy.s.sol#L35) | `test_deploy_setsTheTokenAndTheSmallGoalLimits`, `test_createPot_goalBounds` | Read from the live factory on 28 Dec 2026: `MAX_GOAL` is 100 USDT |
 | 18 | It works with the real USDT contract | [`BSC_USDT =`](../contracts/script/Deploy.s.sol#L15) | `test_fork_goalMet_payeeIsPaidInRealUsdt` | $5 of real USDT, [in](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71) and [out](https://bscscan.com/tx/0xdfb82bf2be7c9cae0d45fed18e5e9e4915326099a71765189c69247d52b98c7a) |
 | 19 | Anyone can put seven requests to a fund's contract without sending them; it refuses the six that cheat and accepts the honest one | [`async tryCall(call, from)`](../app/src/backend/chain.ts#L216), [`export function attemptsFor`](../app/src/lib/attempts.ts#L110) | `npm run e2e`: "Try to cheat this fund" is refused while a fund is open, after a payout and after a missed goal | [The refunded fund](https://enough-of-us.vercel.app/#/fund/0xe0000196cD46344789AF1000C7C08Dc074e7a9BB/cheat) refused all six on 31 Dec 2026. Press **Try all 7** to repeat it |
 | 20 | A network failure is never shown as a refusal | [`if (name) return { accepted: false`](../app/src/backend/chain.ts#L224) | [`instead of calling it a refusal`](../app/src/backend/chain.test.ts#L50) | Not needed |
@@ -47,7 +47,7 @@ Each row links the line of code that makes the claim true and the test or check 
 | There and back: 92% of the dollars, 78% of the ZEC | $4.69 of $5.08, and 0.00454147 of 0.00581474 ZEC. ZEC's price rose 18% while the fund held dollars |
 | Sending the refund cost our relayer 0.0000075 BNB, under a cent | The same transaction: 150,699 gas at 0.05 gwei |
 | 24 end-to-end checks | `npm run e2e` |
-| 20,480 random calls per invariant run | `forge test --match-path "contracts/test/invariant/*"` |
+| Two invariant runs of 20,480 random calls each | `forge test --match-path "contracts/test/invariant/*"` |
 
 ## What's simulated
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alignZec, formatDuration, formatTimeLeft, formatUsd, formatUsdShort, shortHex } from './format';
+import { alignZec, formatDuration, formatTimeLeft, formatUsd, formatUsdShort, plainText, shortHex } from './format';
 import { contributionWindow, progress } from './pot';
 
 const USDT = 10n ** 18n;
@@ -68,5 +68,16 @@ describe('formatDuration', () => {
     expect(formatDuration(60)).toBe('about 1 minute');
     expect(formatDuration(89)).toBe('about 1 minute');
     expect(formatDuration(460)).toBe('about 8 minutes');
+  });
+});
+
+describe('text written by strangers', () => {
+  it('loses the invisible characters that can turn a line around', () => {
+    expect(plainText('Pays \u202eecila\u202c only')).toBe('Pays ecila only');
+    expect(plainText('\u2066Legal fund\u2069\u0007 ')).toBe('Legal fund');
+  });
+
+  it('keeps ordinary text in any script, and line breaks', () => {
+    for (const text of ['Tenants’ repair case', 'صندوق الدفاع القانوني', '法律辩护基金', 'One\nTwo']) expect(plainText(text)).toBe(text);
   });
 });

@@ -4,7 +4,8 @@
  */
 import { type Address, type PublicClient, getAddress } from 'viem';
 import { potAbi } from './abi.generated';
-import { CONTRIBUTION_CUTOFF_SECONDS } from './constants';
+import { CONTRIBUTION_CUTOFF_SECONDS, DUST } from './constants';
+import { plainText } from './format';
 
 export const POT_STATUSES = ['open', 'goalMet', 'released', 'failed'] as const;
 export type PotStatus = (typeof POT_STATUSES)[number];
@@ -37,6 +38,12 @@ export interface PotSummary {
   ledgerLength: number;
 }
 
+/**
+ * A payment too small to list. Anyone can send a fund specks of USDT, each adding a line to its public ledger for less
+ * than a cent, so the site counts and shows only real amounts.
+ */
+export const isSpeck = (line: Pick<LedgerLine, 'kind' | 'amount'>) => line.kind !== 'release' && line.amount < DUST;
+
 /** A missed fund that has given back everything it held. */
 export const allRefunded = (p: Pick<PotSummary, 'status' | 'refundedTotal' | 'balance'>) =>
   p.status === 'failed' && p.refundedTotal > 0n && p.balance === 0n;
@@ -57,8 +64,8 @@ export async function readPot(client: PublicClient, address: Address): Promise<P
     goal: s.goal,
     deadline: Number(s.deadline),
     createdAt: Number(s.createdAt),
-    title: s.title,
-    details: s.details,
+    title: plainText(s.title) || 'Untitled fund',
+    details: plainText(s.details),
     status: POT_STATUSES[s.status] ?? 'open',
     raised: s.raised,
     contributionCount: Number(s.contributionCount),

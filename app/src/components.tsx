@@ -6,7 +6,7 @@ import { Seal, Strip } from './engraving';
 import { useApp } from './hooks';
 import { balances } from './lib/chart';
 import { formatDate, formatDateTime, formatUsd, shortHex } from './lib/format';
-import type { LedgerLine, PotStatus } from './lib/pot';
+import { type LedgerLine, type PotStatus, isSpeck } from './lib/pot';
 import { checkReceiveAddress, type AddressCheck } from './lib/zcash';
 import { type Route, href } from './router';
 import { REPO_URL, slipStore } from './config';
@@ -162,7 +162,7 @@ export function Layout({ page, children }: { page: Route['page']; children: Reac
           </div>
           <div>
             <h2>Know before you use it</h2>
-            <p>The contracts are unaudited, so every fund is capped at $100.</p>
+            <p>The contracts are unaudited, so no goal can be over $100.</p>
             <p>
               No accounts, cookies or analytics.{' '}
               {backend.mode === 'practice'
@@ -195,7 +195,7 @@ export function StatusLabel({ status, refunded = false }: { status: PotStatus; r
 export function Tally({ raised, goal, lines }: { raised: bigint; goal: bigint; lines?: LedgerLine[] | undefined }) {
   const whole = raised > goal ? raised : goal;
   const share = (amount: bigint) => (whole === 0n ? 0 : Number((amount * 10_000n) / whole) / 100);
-  const marks = lines?.filter((l) => l.kind === 'contribution').map((l) => l.amount) ?? [];
+  const marks = lines?.filter((l) => l.kind === 'contribution' && !isSpeck(l)).map((l) => l.amount) ?? [];
   const percent = goal === 0n ? 0 : Math.min(100, Number((raised * 100n) / goal));
   return (
     <div className="tally" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Share of the goal raised">
@@ -222,61 +222,70 @@ const signedUsd = (line: LedgerLine) => `${line.kind === 'refund' || line.kind =
  * entries, without a running balance; `held` adds the closing balance.
  */
 export function Ledger({ lines, latest, held, payee }: { lines: LedgerLine[]; latest?: number; held?: bigint; payee: Address }) {
-  if (lines.length === 0) return <p className="empty">No contributions yet. The first one won’t carry a name either.</p>;
   const after = balances(lines);
-  const rows = lines.map((line, i) => ({ line, balance: after[i]!, number: i + 1 })).reverse().slice(0, latest);
+  const listed = lines.map((line, i) => ({ line, balance: after[i]!, number: i + 1 })).filter(({ line }) => !isSpeck(line));
+  if (listed.length === 0) return <p className="empty">No contributions yet. The first one won’t carry a name either.</p>;
+  const specks = lines.length - listed.length;
+  const rows = listed.reverse().slice(0, latest);
   return (
-    <table className={latest ? 'ledger ledger-latest' : 'ledger'}>
-      <caption className="visually-hidden">{latest ? 'The latest movements of money in this fund' : 'Every movement of money in this fund'}, newest first</caption>
-      <thead>
-        <tr>
-          <th scope="col">Date</th>
-          <th scope="col">Entry</th>
-          <th scope="col" className="name">
-            Name
-          </th>
-          <th scope="col" className="num">
-            Amount
-          </th>
-          {!latest && (
-            <th scope="col" className="num balance">
-              Balance
-            </th>
-          )}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(({ line, balance, number }) => (
-          <tr key={number} className={`ledger-${line.kind}`}>
-            <td>{latest ? formatDate(line.time) : formatDateTime(line.time)}</td>
-            <td>{KIND_TEXT[line.kind]}</td>
-            <td className="name">
-              {line.kind === 'release' ? (
-                <code>{shortHex(payee)}</code>
-              ) : (
-                <>
-                  <span className="unsigned" aria-hidden="true" />
-                  <span className="visually-hidden">Not recorded</span>
-                </>
-              )}
-            </td>
-            <td className="num">{signedUsd(line)}</td>
-            {!latest && <td className="num balance">{formatUsd(balance)}</td>}
-          </tr>
-        ))}
-      </tbody>
-      {held !== undefined && (
-        <tfoot>
+    <>
+      <table className={latest ? 'ledger ledger-latest' : 'ledger'}>
+        <caption className="visually-hidden">{latest ? 'The latest movements of money in this fund' : 'Every movement of money in this fund'}, newest first</caption>
+        <thead>
           <tr>
-            <th scope="row" colSpan={3}>
-              Held by the fund now
+            <th scope="col">Date</th>
+            <th scope="col">Entry</th>
+            <th scope="col" className="name">
+              Name
             </th>
-            {!latest && <td className="balance" />}
-            <td className="num">{formatUsd(held)}</td>
+            <th scope="col" className="num">
+              Amount
+            </th>
+            {!latest && (
+              <th scope="col" className="num balance">
+                Balance
+              </th>
+            )}
           </tr>
-        </tfoot>
+        </thead>
+        <tbody>
+          {rows.map(({ line, balance, number }) => (
+            <tr key={number} className={`ledger-${line.kind}`}>
+              <td>{latest ? formatDate(line.time) : formatDateTime(line.time)}</td>
+              <td>{KIND_TEXT[line.kind]}</td>
+              <td className="name">
+                {line.kind === 'release' ? (
+                  <code>{shortHex(payee)}</code>
+                ) : (
+                  <>
+                    <span className="unsigned" aria-hidden="true" />
+                    <span className="visually-hidden">Not recorded</span>
+                  </>
+                )}
+              </td>
+              <td className="num">{signedUsd(line)}</td>
+              {!latest && <td className="num balance">{formatUsd(balance)}</td>}
+            </tr>
+          ))}
+        </tbody>
+        {held !== undefined && (
+          <tfoot>
+            <tr>
+              <th scope="row" colSpan={3}>
+                Held by the fund now
+              </th>
+              {!latest && <td className="balance" />}
+              <td className="num">{formatUsd(held)}</td>
+            </tr>
+          </tfoot>
+        )}
+      </table>
+      {specks > 0 && !latest && (
+        <p className="footnote">
+          {specks} payment{specks === 1 ? '' : 's'} of less than $1 {specks === 1 ? 'is' : 'are'} not listed.
+        </p>
       )}
-    </table>
+    </>
   );
 }
 

@@ -38,8 +38,13 @@ Each was found before anyone else used the site, and nobody lost money.
 | 30 Dec 2026 | Our first real payment was cancelled by the wallet before it left. The page said "Waiting for your ZEC to arrive" for about 20 minutes and offered no way on | After five minutes it says the payment hasn't been seen, what to look for in the wallet, and offers to pay again with the same slip |
 | 30 Dec 2026 | The site promised that any ZEC the swap didn't need would come back. About 5 cents of our payment didn't, because 1Click's fee to return it is higher | The page says small leftovers are kept |
 | 31 Dec 2026 | The site never said that a refund follows the dollar. ZEC rose 18% between our first payment and its refund, so 0.0058 ZEC went in and 0.0045 came back | The page says so before you pay and before you take a refund |
+| 31 Dec 2026 | The relayer would send any number of tiny refunds for one slip, paying gas for each | It refuses refunds under $1, as it already did contributions |
+| 31 Dec 2026 | Anyone could bury a fund's statement under specks of USDT | Payments under $1 are left out, and counted in a note |
+| 31 Dec 2026 | If someone else submitted the payee's signed terms first, the fund opened but the page said it had failed | It checks whether the fund exists |
+| 31 Dec 2026 | Invisible characters could make a fund's title read backwards | They are removed |
+| 31 Dec 2026 | Our security page said USDT's issuer can freeze it. The contract on BNB Chain has no way to | Corrected |
 
-The last three came from our own first payments with real ZEC, and the one before them from working out how to buy that ZEC. The two before those turned up while checking the site against the live contracts, and the four before those turned up while building "Make something go wrong", which is the reason to build such a thing.
+The last five came from [reviewing the contracts ourselves](REVIEW.md), the three before those from our own first payments with real ZEC, and the one before them from working out how to buy that ZEC. The two before those turned up while checking the site against the live contracts, and the four before those turned up while building "Make something go wrong", which is the reason to build such a thing.
 
 A rule that came out of the same habit: "Try to cheat this fund" accepts only an error the contract itself names as a refusal. Network endpoints fail in ways that look like one, and showing those as proof would be false.
 
@@ -53,3 +58,4 @@ A rule that came out of the same habit: "Try to cheat this fund" accepts only an
 | 30 Dec 2026 | Address check updated for this month's Zcash upgrade. First real fund opened. The first real payment was cancelled by the wallet and never reached the chain. The second worked: shielded ZEC became $5 in a fund in about four minutes. We struggled to find where Noir Wallet makes a new address, so the page now says |
 | 31 Dec 2026 | First real refund. The fund missed its goal, and the $5 went back as shielded ZEC about two minutes after we asked. Asked to cheat, the mainnet contract refused all six attempts |
 | 31 Dec 2026 | First real payout. A second fund met its $5 goal and paid its payee 37 seconds after the money was counted |
+| 31 Dec 2026 | [Our own review](REVIEW.md) of the contracts. No way found to take or lock a contribution. Four limits we hadn't disclosed are now written down, and five faults around the contracts are fixed |

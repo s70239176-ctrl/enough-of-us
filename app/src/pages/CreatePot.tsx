@@ -70,6 +70,7 @@ export function CreatePot() {
           factory: deployment!.factory,
           payee: payee!,
           params: p,
+          pot,
           onSigned: () => setBusy('Confirm the transaction that opens the fund…'),
         });
         setCreated({ pot, hash });

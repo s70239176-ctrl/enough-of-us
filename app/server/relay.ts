@@ -26,8 +26,8 @@ export interface RelayerOptions {
   chain: RelayerChain;
   /** Tells 1Click about a refund deposit so the swap starts sooner. Best effort: the swap starts without it too. */
   reportDeposit?: (input: { txHash: Hex; depositAddress: string }) => Promise<void>;
-  /** Sweeps below this are refused, so dust can't be used to spend the relayer's gas. */
-  minSweep: bigint;
+  /** Sweeps and refunds below this are refused, so dust can't be used to spend the relayer's gas. */
+  minAmount: bigint;
   log?: (line: string) => void;
 }
 
@@ -50,7 +50,7 @@ const json = (status: number, body: RelayResponse | Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: HEADERS });
 const refuse = (status: number, error: string) => json(status, { ok: false, error } satisfies RelayResponse);
 
-export function createRelayer({ chain, reportDeposit, minSweep, log = () => {} }: RelayerOptions) {
+export function createRelayer({ chain, reportDeposit, minAmount, log = () => {} }: RelayerOptions) {
   async function relay(request: Request): Promise<Response> {
     const text = await request.text();
     if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) return refuse(413, 'The request is too large.');
@@ -62,11 +62,13 @@ export function createRelayer({ chain, reportDeposit, minSweep, log = () => {} }
     }
 
     const action = parseRelayRequest(body);
+    // A slip may take its money back in parts, so without this one dollar could buy any number of tiny refunds.
+    if (action.action === 'refund' && action.amount < minAmount) return refuse(409, 'The refund is too small to be worth sending.');
     if (!(await chain.isPot(action.pot))) return refuse(404, 'That address is not one of our funds.');
     if (action.action === 'sweep') {
       const waiting = await chain.waiting(action.pot, action.slip);
       if (waiting === 0n) return refuse(409, 'Nothing is waiting for this slip. It may already be in the fund.');
-      if (waiting < minSweep) return refuse(409, 'The amount waiting is too small to be worth moving.');
+      if (waiting < minAmount) return refuse(409, 'The amount waiting is too small to be worth moving.');
     }
 
     await chain.simulate(action);

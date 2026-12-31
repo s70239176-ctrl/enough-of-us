@@ -7,7 +7,7 @@ import { parseGwei, parseUnits } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { deploymentFor } from '../src/deployments';
 import { BSC_PUBLIC_RPCS, bnbChain } from '../src/lib/chains';
-import { MIN_RELAYED_SWEEP_USD, USDT_DECIMALS } from '../src/lib/constants';
+import { MIN_RELAYED_USD, USDT_DECIMALS } from '../src/lib/constants';
 import { OneClickClient } from '../src/lib/oneclick';
 import { createRelayerChain } from './chain';
 import { toNodeHandler } from './node';
@@ -32,7 +32,7 @@ function build(): (request: Request) => Promise<Response> {
       maxGasPriceWei: parseGwei('3'),
     }),
     reportDeposit: (deposit) => oneClick.submitDeposit(deposit.txHash, deposit.depositAddress).then(() => undefined),
-    minSweep: parseUnits(String(MIN_RELAYED_SWEEP_USD), USDT_DECIMALS),
+    minAmount: parseUnits(String(MIN_RELAYED_USD), USDT_DECIMALS),
     log: (line) => console.log(`relay: ${line}`),
   });
 }

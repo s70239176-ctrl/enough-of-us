@@ -272,6 +272,16 @@ contract PotTest is Base {
         pot.refund(alice, oneClickDeposit, 10 * USDT, expiry, sig);
     }
 
+    function test_refund_signatureWorksInItsLastSecond() public {
+        _contribute(pot, alice, 10 * USDT);
+        vm.warp(pot.deadline());
+        uint256 expiry = vm.getBlockTimestamp() + 1 hours;
+        bytes memory sig = _signRefund(pot, aliceKey, oneClickDeposit, 10 * USDT, expiry);
+        vm.warp(expiry);
+        pot.refund(alice, oneClickDeposit, 10 * USDT, expiry, sig);
+        assertEq(usdt.balanceOf(oneClickDeposit), 10 * USDT);
+    }
+
     function test_refund_signatureCannotBeReplayed_evenAfterMoneyReturns() public {
         _contribute(pot, alice, 10 * USDT);
         vm.warp(pot.deadline());

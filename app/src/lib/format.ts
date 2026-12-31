@@ -1,6 +1,14 @@
 /** Display helpers. Money is always bigint until the last moment. */
 import { USDT_DECIMALS } from './constants';
 
+/**
+ * Text a stranger wrote, safe to show as one run. Unicode has invisible characters that make a line read backwards or
+ * swallow what follows it, so a fund's title could be made to say something else. Ordinary right-to-left text is kept.
+ */
+export function plainText(text: string): string {
+  return text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+}
+
 /** "$1,234.56". Rounds down to the cent, so the page never shows more than the pot holds. */
 export function formatUsd(amount: bigint, decimals = USDT_DECIMALS): string {
   const negative = amount < 0n;

@@ -41,7 +41,7 @@ Open `http://localhost:5174`. One fund is open, one has met its goal and can be 
 
 | Criterion | What to look at | What proves it | What's missing |
 |---|---|---|---|
-| **Functionality** | Both endings, in the route above | `npm run e2e`; [59 unit and fuzz tests, 5 invariants](SECURITY.md#what-we-prove) | Real funds with more than one contributor |
+| **Functionality** | Both endings, in the route above | `npm run e2e`; [66 unit and fuzz tests, 8 invariants](SECURITY.md#what-we-prove) | Real funds with more than one contributor |
 | **Practical ZEC adoption** | Contributing from the shielded pool, and refunds that return to it | [Claims 1 to 8](CLAIMS.md), including live quotes from the swap service, and a real [shielded payment](https://zecblock.com/tx/723d560ccfb11e0a21e05a4f5df338bd8943ae352385ecdd1613476569dd3483) and [shielded refund](https://zecblock.com/tx/58ccece4f04c4f4b31a1517f4c367c4a7ffd9cb0f1edd739cfde319bbd35f7dc) | The same from someone outside the project |
 | **Value to BNB Chain** | "Try to cheat this fund": a promise only a contract can keep | [Claims 9 to 21](CLAIMS.md), and [a real payout](https://bscscan.com/tx/0x57fe2ed0fdbd5898c623095cbc71b4e254cbedf2e0a1fb1082da1b057476e814) | An outside audit |
 | **User experience** | No account, no BNB and no wallet to try it. Contributors need only a Zcash wallet | Every failure in "Make something go wrong" ends with the money accounted for. Clicked through at four screen sizes | A timed run by someone outside the project |
@@ -56,7 +56,8 @@ Open `http://localhost:5174`. One fund is open, one has met its goal and can be 
 
 - **The swap explorer is public.** It shows the Zcash address each refund goes to, so every refund needs a fresh one. [What each onlooker can see](SECURITY.md#what-stays-private-and-what-doesnt)
 - **The swap service holds the money for a few minutes** each way, and could take it.
-- **The contracts aren't audited,** so no fund can ask for more than $100.
+- **The contracts aren't audited,** so no goal can be over $100. We [reviewed them ourselves](REVIEW.md) and list what we found.
+- **A payee can top up their own fund** to reach the goal. It counts money, not people.
 - **A lost slip is a lost refund.**
 
 More: [every claim and its proof](CLAIMS.md) · [what we tried, dropped and got wrong](DECISIONS.md) · [architecture](ARCHITECTURE.md)
