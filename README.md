@@ -4,7 +4,7 @@
 
 BNB Chain holds the money as USDT, in a fund that can only ever pay one payee, who signed its terms. The claim to your refund is a one-time key in your browser, not your name. Our first real $5 contribution cost $5.08 of ZEC and **its refund returned $4.69**.
 
-> **Status, 31 Dec 2026:** [live on BNB Chain mainnet](https://bscscan.com/address/0x19df62F76038472cf186BC83a9D945f8c267225d), with [verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d). [Shielded ZEC](https://zecblock.com/tx/723d560ccfb11e0a21e05a4f5df338bd8943ae352385ecdd1613476569dd3483) became [$5 in a fund](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71). The fund missed its goal, [gave it back](https://bscscan.com/tx/0xdfb82bf2be7c9cae0d45fed18e5e9e4915326099a71765189c69247d52b98c7a), and it landed as [shielded ZEC](https://zecblock.com/tx/58ccece4f04c4f4b31a1517f4c367c4a7ffd9cb0f1edd739cfde319bbd35f7dc).
+> **Status, 31 Dec 2026:** [live on BNB Chain mainnet](https://bscscan.com/address/0x19df62F76038472cf186BC83a9D945f8c267225d), with [verified source](https://repo.sourcify.dev/56/0x19df62F76038472cf186BC83a9D945f8c267225d). [Shielded ZEC](https://zecblock.com/tx/723d560ccfb11e0a21e05a4f5df338bd8943ae352385ecdd1613476569dd3483) became [$5 in a fund](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71). The fund missed its goal and [gave it back](https://bscscan.com/tx/0xdfb82bf2be7c9cae0d45fed18e5e9e4915326099a71765189c69247d52b98c7a) as [shielded ZEC](https://zecblock.com/tx/58ccece4f04c4f4b31a1517f4c367c4a7ffd9cb0f1edd739cfde319bbd35f7dc). A second fund met its goal and [paid its payee](https://bscscan.com/tx/0x57fe2ed0fdbd5898c623095cbc71b4e254cbedf2e0a1fb1082da1b057476e814).
 
 **[Open the site](https://enough-of-us.vercel.app)** · **Judges:** [three-minute route](docs/JUDGES.md) · [every claim and its proof](docs/CLAIMS.md) · [what we tried, dropped and got wrong](docs/DECISIONS.md)
 
@@ -16,7 +16,7 @@ Built for the **BNB Chain Privacy Hackathon** · Track: **Shielded Labs × NoirW
 
 1. Open **[enough-of-us.vercel.app](https://enough-of-us.vercel.app)** and press **Try it with practice money**. You'll see a tenants' legal fund at $35 of $60, and its statement of account with a blank Name column.
 2. Press **Contribute**, pick an amount, and use the sample address. You'll see your return slip: the only claim to your money, held by you.
-3. Save the slip and pay. Seconds later your contribution is counted. (Our first real payment took 4 minutes.) Or press a button under **Make something go wrong** and get your money back.
+3. Save the slip and pay. Seconds later your contribution is counted. (Real ones took 3 to 4 minutes.) Or press a button under **Make something go wrong** and get your money back.
 4. Back on the fund page, press **Fast-forward past the deadline**, then open **My slips** and take your money back.
 5. On any fund page, press **Try all 7** under "Try to cheat this fund" and see what the contract's rules refuse.
 
@@ -70,7 +70,7 @@ ZEC becomes USDT at work on BNB Chain, and the same contracts suit any group fun
 - [x] Accessible demo and run instructions: [the site](https://enough-of-us.vercel.app) and [docs/LOCAL.md](docs/LOCAL.md)
 - [x] Repository with setup and integration instructions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [x] The problem, the ZEC use case and its value to BNB Chain: above
-- [x] A verifiable end-to-end flow on BNB Chain: [paid in](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71), [refunded](https://bscscan.com/tx/0xdfb82bf2be7c9cae0d45fed18e5e9e4915326099a71765189c69247d52b98c7a), all on the [Proof page](https://enough-of-us.vercel.app/#/proof)
+- [x] A verifiable end-to-end flow on BNB Chain: [paid in](https://bscscan.com/tx/0xf5e3630bc05e50fb9028c4e1a42de0613f395cb180ba0f05213d4e062af99b71), [refunded](https://bscscan.com/tx/0xdfb82bf2be7c9cae0d45fed18e5e9e4915326099a71765189c69247d52b98c7a), [paid out](https://bscscan.com/tx/0x57fe2ed0fdbd5898c623095cbc71b4e254cbedf2e0a1fb1082da1b057476e814), all on the [Proof page](https://enough-of-us.vercel.app/#/proof)
 
 ## What this doesn't do
 

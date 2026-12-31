@@ -12,6 +12,11 @@
       "address": "0xe0000196cD46344789AF1000C7C08Dc074e7a9BB",
       "label": "Demo: missed its goal, refunded",
       "story": "Our own $5, paid in from shielded ZEC on 30 December and returned as shielded ZEC on 31 December."
+    },
+    {
+      "address": "0xc1E55D5B3E96068eC1c077aCC42D33c4D286096C",
+      "label": "Demo: met its goal, paid its payee",
+      "story": "Our own $5, paid in from shielded ZEC and released to the payee, a wallet of ours, on 31 December."
     }
   ],
   "evidence": [
@@ -50,6 +55,30 @@
       "ref": "58ccece4f04c4f4b31a1517f4c367c4a7ffd9cb0f1edd739cfde319bbd35f7dc",
       "label": "The refund enters the shielded pool",
       "note": "0.00454147 ZEC, 2 minutes 9 seconds after the fund paid it out"
+    },
+    {
+      "kind": "zcash-tx",
+      "ref": "57c0da1e3ce8d676d516ab33fdf62943903eee1d5bb0d3fc418c2275c4908987",
+      "label": "A second contribution leaves the shielded pool",
+      "note": "0.00494645 ZEC, again with no public sender"
+    },
+    {
+      "kind": "swap",
+      "ref": "t1MWTEHkWdGvzPqXLibpjztzsz9zDJgyxot",
+      "label": "The swap turns it into exactly 5 USDT",
+      "note": "For the second fund"
+    },
+    {
+      "kind": "bsc-tx",
+      "ref": "0x577d298fd0ac8a387eb6576fbd72b67915e27da1c2de1613c1f8240f2fc547b4",
+      "label": "The second fund counts the $5 and meets its goal",
+      "note": "2 minutes 46 seconds after Zcash mined the payment"
+    },
+    {
+      "kind": "bsc-tx",
+      "ref": "0x57fe2ed0fdbd5898c623095cbc71b4e254cbedf2e0a1fb1082da1b057476e814",
+      "label": "The fund pays its payee all $5",
+      "note": "Released from the site with no wallet; our relayer paid the fee"
     }
   ],
   "verifiedOn": [
