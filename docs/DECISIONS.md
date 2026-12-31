@@ -37,8 +37,9 @@ Each was found before anyone else used the site, and nobody lost money.
 | 30 Dec 2026 | The site called older Sapling (`zs1`) addresses fine for refunds. Since this month's Zcash upgrade no swap can pay them, so the refund would have stopped with an unexplained error | It accepts only `u1` addresses the swap service can pay, and says what to use instead. A live test asks the service about each kind |
 | 30 Dec 2026 | Our first real payment was cancelled by the wallet before it left. The page said "Waiting for your ZEC to arrive" for about 20 minutes and offered no way on | After five minutes it says the payment hasn't been seen, what to look for in the wallet, and offers to pay again with the same slip |
 | 30 Dec 2026 | The site promised that any ZEC the swap didn't need would come back. About 5 cents of our payment didn't, because 1Click's fee to return it is higher | The page says small leftovers are kept |
+| 31 Dec 2026 | The site never said that a refund follows the dollar. ZEC rose about 11% in the day after our first payment, so its refund will bring back fewer ZEC | The page says so before you pay and before you take a refund |
 
-The last two came from our own first payments with real ZEC, and the one before them from working out how to buy that ZEC. The two before those turned up while checking the site against the live contracts, and the four before those turned up while building "Make something go wrong", which is the reason to build such a thing.
+The last three came from our own first payments with real ZEC, and the one before them from working out how to buy that ZEC. The two before those turned up while checking the site against the live contracts, and the four before those turned up while building "Make something go wrong", which is the reason to build such a thing.
 
 A rule that came out of the same habit: "Try to cheat this fund" accepts only an error the contract itself names as a refusal. Network endpoints fail in ways that look like one, and showing those as proof would be false.
 

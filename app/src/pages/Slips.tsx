@@ -159,7 +159,7 @@ function RefundFlow({ record, amount, onMoved, onRetry }: RefundFlowProps) {
       <p className="hint">
         {formatUsd(amount)} leaves the fund.{' '}
         {estimate.data
-          ? `About ${estimate.data.amountFormatted} ZEC${estimate.data.usd ? ` ($${Number(estimate.data.usd).toFixed(2)})` : ''} arrives, after swap costs.`
+          ? `About ${estimate.data.amountFormatted} ZEC${estimate.data.usd ? ` ($${Number(estimate.data.usd).toFixed(2)})` : ''} arrives, after swap costs. The fund held dollars, so it can be more or fewer ZEC than you paid.`
           : 'Pricing…'}{' '}
         Your slip signs this in your browser; you don’t need a wallet or any BNB.
       </p>

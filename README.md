@@ -20,7 +20,7 @@ Built for the **BNB Chain Privacy Hackathon** · Track: **Shielded Labs × NoirW
 4. Back on the fund page, press **Fast-forward past the deadline**, then open **My slips** and take your money back.
 5. On any fund page, press **Try all 7** under "Try to cheat this fund" and see what the contract's rules refuse.
 
-Practice mode runs in your browser. The money is pretend; the slip's key and its refund signature are real. To run it yourself, see [docs/LOCAL.md](docs/LOCAL.md).
+Practice mode runs in your browser. The money is pretend; the slip's key and its refund signature are real. Run it yourself: [docs/LOCAL.md](docs/LOCAL.md).
 
 ## Who it's for
 
@@ -42,7 +42,7 @@ Practice mode runs in your browser. The money is pretend; the slip's key and its
 | Unified addresses (ZIP-316) | Refuses transparent addresses, warns about mixed ones | [`export function checkReceiveAddress`](app/src/lib/zcash.ts#L374) |
 | Payment requests (ZIP-321) | Lets any other Zcash wallet pay by QR code | [`export function paymentRequestUri`](app/src/lib/zcashWallet.ts#L24) |
 
-NEAR Intents 1Click does the swaps, both ways: [`export function contributionQuoteRequest`](app/src/lib/oneclick.ts#L171) and [`export function refundQuoteRequest`](app/src/lib/oneclick.ts#L199).
+NEAR Intents 1Click swaps both ways: [`export function contributionQuoteRequest`](app/src/lib/oneclick.ts#L171) and [`export function refundQuoteRequest`](app/src/lib/oneclick.ts#L199).
 
 ## What BNB Chain does
 
@@ -74,17 +74,17 @@ ZEC becomes USDT at work on BNB Chain, and the same contracts suit any group fun
 
 ## What this doesn't do
 
-- **It doesn't hide everything.** Each amount and time is public. The swap service's public explorer shows the address your ZEC returns to, so every payment needs a fresh one; the page says so and refuses to reuse one it knows about.
+- **It doesn't hide everything.** Each amount and time is public. The swap service's public explorer shows the address your ZEC returns to, so every payment needs a fresh one; the page refuses any it knows you've used.
 - **It counts money, not people.** One person can pay twice.
 - **It can't replace a lost slip.** Lose the slip and you lose the refund.
 - **It isn't audited.** Funds are capped at $100.
-- **Refunds cost a little.** The two swaps together cost about 6% of a $5 contribution, 4% of $10 and 3% of $25 (live quotes, 22 Dec 2026).
+- **Refunds cost a little, and follow the dollar.** The two swaps together cost about 6% of a $5 contribution, 4% of $10 and 3% of $25 (live quotes, 22 Dec 2026). If ZEC rises meanwhile, you get fewer back.
 
 The full list, and what each party can see, is in [docs/SECURITY.md](docs/SECURITY.md).
 
 ## What's next
 
-- Run the first two funds on mainnet with community contributors: one that meets its goal, one that misses.
+- Community contributors in two mainnet funds: one that meets its goal, one that misses.
 - An outside audit before raising the $100 cap.
 - Private routing for the swaps, so the explorer no longer shows return addresses.
 

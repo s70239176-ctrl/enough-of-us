@@ -77,6 +77,7 @@ The page loads no analytics and nothing from third parties; its two typefaces ar
 
 - **A contribution counts only once it's moved into the fund.** The page does that when the swap lands. If you close it and come back after the deadline, your money doesn't count, but you can still take it back.
 - **Paying after the quote expires may lose the money.** That's 1Click's rule, and the pay page says so.
+- **A refund follows the dollar, not ZEC.** The fund holds USDT, so if ZEC's price rises before the refund, fewer ZEC come back; if it falls, more do. The page says so.
 - **USDT can be frozen by its issuer.** That's true of any USDT contract.
 - **A payee can fake a cause.** The signature proves who gets the money, not that the story is true. Funds shown on our home page are ones we set up, and demo funds are labelled as demos.
 - **The engravings help you recognise a fund or a slip; they prove nothing.** Someone could search for an address whose engraving looks similar. Check the address itself.
